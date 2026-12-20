@@ -169,6 +169,24 @@ resources:
         self.assertNotIn('Проверка ресурсов.', lesson.split('<body', 1)[1])
 
     @patch('handbook_site.export_notebook', return_value=False)
+    def test_chapter_conclusion_has_own_page_and_follows_last_lesson(self, export):
+        self.paragraph()
+        (self.chapter / 'content.md').write_text('[Заключение](conclusion.md)\n', encoding='utf-8')
+        (self.chapter / 'conclusion.md').write_text('Проверка готовности к следующей главе. [К главе](README.md)\n', encoding='utf-8')
+        publish_handbook(self.root, self.output, [])
+        chapter = (self.output / 'handbooks/ml/classic-ml/index.html').read_text(encoding='utf-8')
+        lesson = (self.output / 'handbooks/ml/classic-ml/example/index.html').read_text(encoding='utf-8')
+        closing = (self.output / 'handbooks/ml/classic-ml/conclusion/index.html').read_text(encoding='utf-8')
+        overview = (self.output / 'handbooks/ml/index.html').read_text(encoding='utf-8')
+        self.assertIn('href="conclusion/"', chapter)
+        self.assertIn('handbooks/ml/classic-ml/conclusion/" rel="next"', lesson)
+        self.assertIn('Проверка готовности к следующей главе.', closing)
+        self.assertIn('href="../"', closing)
+        self.assertIn('aria-current="page"', closing)
+        self.assertIn('href="classic-ml/conclusion/"', overview)
+        validate_links(self.output)
+
+    @patch('handbook_site.export_notebook', return_value=False)
     def test_book_contents_follow_catalog_without_changing_preface(self, export):
         self.paragraph()
         future = self.chapter / '02-future'

@@ -305,6 +305,27 @@
           "score": 0.7514663338661194
         }
       ],
+      "sentiment_followup": {
+        "python": "3.12.1",
+        "torch": "2.11.0+cpu",
+        "transformers": "5.4.0",
+        "model": "blanchefort/rubert-base-cased-sentiment",
+        "revision": "2d4b5fc431489a87ca4e44b842d904058706e8d4",
+        "report": [
+          {
+            "text": "Печать прошла отлично, я очень доволен результатом.",
+            "human": "POSITIVE",
+            "model": "POSITIVE",
+            "score": 0.981349
+          },
+          {
+            "text": "Качество печати ужасное, я очень разочарован.",
+            "human": "NEGATIVE",
+            "model": "NEGATIVE",
+            "score": 0.75154
+          }
+        ]
+      },
       "phrases": [
         "Фигурку нужно забрать сегодня",
         "Сегодня нужно получить фигурку",

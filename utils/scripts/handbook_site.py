@@ -86,7 +86,8 @@ def validate_links(output: Path) -> None:
 
 def source_links(html, item, items, source):
     routes = {entry['_content'].resolve(): entry['id'] for entry in items if '_content' in entry}
-    routes.update({(entry['_folder'] / 'README.md').resolve(): entry['id'] for entry in items})
+    routes.update({(entry['_folder'] / 'README.md').resolve(): entry['id']
+                   for entry in items if not entry.get('_conclusion')})
     # Дополнительные страницы делят папку с учебником, но не заменяют его README.
     routes.update({(entry['_folder'] / 'README.md').resolve(): entry['id']
                    for entry in items if 'sections' in entry})
@@ -121,7 +122,7 @@ def source_links(html, item, items, source):
     return re.sub(r"\b(href|src)=([\"'])(.*?)\2", replace, html)
 
 
-def handbook_contents(handbook: dict, lessons: dict) -> str:
+def handbook_contents(handbook: dict, lessons: dict, conclusions: dict) -> str:
     """Оглавление книги по фактически включённым главам и параграфам."""
     if not handbook['sections']:
         return ''
@@ -142,6 +143,8 @@ def handbook_contents(handbook: dict, lessons: dict) -> str:
                     html += link(section['slug'] + '/' + item['slug'] + '/', item['title'])
                 html += '</li>'
             html += '</ol>'
+        if section['id'] in conclusions:
+            html += '<p>' + link(section['slug'] + '/conclusion/', 'Заключение главы') + '</p>'
         html += '</li>'
     return html + '</ol></nav>'
 
@@ -149,9 +152,21 @@ def handbook_contents(handbook: dict, lessons: dict) -> str:
 def publish_handbook(source: Path, output: Path, weeks: list) -> None:
     book = load_handbook(source)
     handbooks = book['handbooks']
+    conclusions = {}
+    for handbook in handbooks:
+        for section in handbook['sections']:
+            if section['status'] == 'planned' or not (section['_folder'] / 'conclusion.md').is_file():
+                continue
+            conclusions[section['id']] = dict(
+                id=section['id'] + '/conclusion', title='Заключение',
+                description='Итоги главы и проверка готовности к следующей теме.',
+                _folder=section['_folder'],
+                _content=local_file(section['_folder'], 'conclusion.md'),
+                _conclusion=True)
     landing = dict(id='', _folder=source / 'handbooks',
                    _content=local_file(source / 'handbooks', 'README.md'))
-    items = [landing, *handbooks, *book['_pages'], *book['_chapters'].values(), *book['_lessons'].values()]
+    items = [landing, *handbooks, *book['_pages'], *book['_chapters'].values(),
+             *book['_lessons'].values(), *conclusions.values()]
     texts = [item for item in items if '_content' in item]
     result = subprocess.run(['node', str(source / 'utils/site/render-handbook.mjs')], input=json.dumps([
         {'name': item['id'], 'requireCaptions': True, 'source': text,
@@ -203,6 +218,8 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
                         item = book['_lessons'][para_id]
                         nav += '<li>' + (navlink(para_id, item['title'], identifier) if item['status'] != 'planned'
                                         else '<span class="chapter-unavailable">' + escape(item['title']) + ' (готовится)</span>') + '</li>'
+                    if section['id'] in conclusions:
+                        nav += '<li>' + navlink(conclusions[section['id']]['id'], 'Заключение', identifier) + '</li>'
                     nav += '</ul>'
                 nav += '</li>'
             nav += '</ul>'
@@ -291,11 +308,17 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
     by_id = {item['id']: item for item in texts}
     for handbook in handbooks:
         sections = handbook['sections']
-        overview = handbook_contents(handbook, book['_lessons'])
+        overview = handbook_contents(handbook, book['_lessons'], conclusions)
         overview += handbook.get('_html', '')
         lessons = [book['_lessons'][identifier] for section in sections for identifier in section['lessons']]
-        route = [s['id'] for s in sections if s['slug'] == 'intro' and '_content' in s]
-        route += [p['id'] for p in lessons if p['status'] != 'planned']
+        route = []
+        for section in sections:
+            if section['slug'] == 'intro' and '_content' in section:
+                route.append(section['id'])
+            route.extend(identifier for identifier in section['lessons']
+                         if book['_lessons'][identifier]['status'] != 'planned')
+            if section['id'] in conclusions:
+                route.append(conclusions[section['id']]['id'])
         for section in sections:
             content = ''
             if section['status'] == 'planned':
@@ -320,6 +343,11 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
             content += '<nav class="lesson-toc" aria-label="Оглавление параграфа"><ul>' + ''.join('<li>' + link('#' + h['id'], h['text']) + '</li>' for h in rendered[item['id']]['toc'] if h['level'] == 2) + '</ul></nav>'
             content += item['_html'] + pagination(item['id'], route, by_id)
             page(item['id'], item['title'], item['description'], content)
+        for section in sections:
+            if section['id'] in conclusions:
+                item = conclusions[section['id']]
+                page(item['id'], item['title'], item['description'],
+                     item['_html'] + pagination(item['id'], route, by_id))
     for item in book['_pages']:
         page(item['id'], item['title'], item['title'], item['_html'])
     if any(h['id'] == 'ml' for h in handbooks):
