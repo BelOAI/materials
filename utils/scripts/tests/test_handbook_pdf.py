@@ -566,6 +566,23 @@ class HandbookPdfTests(unittest.TestCase):
         self.build(selected=self.sources['alpha', 'first'])
         self.assertEqual(len(self.compiled), 1)
 
+    def test_conclusion_is_part_of_chapter_and_book_only(self):
+        section = self.root / 'handbooks/alpha/07-section'
+        closing = section / 'conclusion.md'
+        for marker in ('Итоги главы', 'Новые итоги'):
+            self.asts[marker] = {'pandoc-api-version': [1, 23, 1], 'meta': {},
+                                 'blocks': [{'t': 'Para', 'c': [text(marker)]}]}
+        closing.write_text('Итоги главы')
+        tasks = documents(load_catalog(self.root))
+        owners = [task['item']['id'] for task in tasks
+                  if any(item.get('_content') == closing.resolve() for item, _ in task['parts'])]
+        self.assertCountEqual(owners, ['alpha/section', 'alpha'])
+        self.build()
+        count = len(self.compiled)
+        closing.write_text('Новые итоги')
+        self.build()
+        self.assertEqual(len(self.compiled) - count, 2)
+
     def test_generic_catalog_and_skipped_materials(self):
         catalog = load_catalog(self.root)
         self.assertEqual([b['slug'] for b in catalog['handbooks']], ['alpha', 'beta'])

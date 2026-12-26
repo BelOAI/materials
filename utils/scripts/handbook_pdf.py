@@ -394,6 +394,8 @@ def documents(catalog):
             if '_content' not in chapter and not paragraphs:
                 continue
             chapter_items = [(chapter, 1)] + [(item, 2) for item in paragraphs]
+            if '_closing' in chapter:
+                chapter_items.append((chapter['_closing'], 2))
             book_items.extend(chapter_items)
             for item in paragraphs:
                 result.append(dict(item=item, parts=[(item, 1)], filename=item['id'] + '/paragraph.pdf'))
@@ -503,6 +505,8 @@ class Builder:
             folder = item['_folder'].resolve()
             for path in (folder, folder / 'README.md', folder / 'content.md', folder / 'index.html'):
                 paths[path] = item
+            if '_closing' in item:
+                paths[item['_closing']['_content'].resolve()] = item['_closing']
             if '/' not in item['id'] and (folder / 'CURRICULUM.md').is_file():
                 paths[folder / 'CURRICULUM.md'] = dict(id=item['id'] + '/curriculum')
         ast = None
@@ -534,7 +538,7 @@ class Builder:
             paragraph_heading = level == 2 or paragraph
             if chapter_heading or paragraph_heading:
                 blocks.append({'t': 'RawBlock', 'c': ['latex', '\\clearpage']})
-            if chapter and level == 2:
+            if chapter and level == 2 and not item.get('_conclusion'):
                 paragraph_number += 1
             if level:
                 title = numbered_title(item, chapter=chapter_heading)
@@ -615,15 +619,6 @@ class Builder:
                     credits = printable(json.loads(run(['pandoc', '--from=markdown', '--to=json'],
                                                        input=contributors)))
                     blocks.extend(credits['blocks'])
-        if chapter:
-            conclusion = task['item']['_folder'] / 'conclusion.md'
-            if conclusion.is_file():
-                blocks.append({'t': 'RawBlock', 'c': ['latex', '\\clearpage']})
-                blocks.append({'t': 'Header', 'c': [1, ['chapter-conclusion', ['handbook-context-chapter'], []],
-                               [{'t': 'Str', 'c': 'Заключение'}]]})
-                closing = printable(json.loads(run(['pandoc', '--from=markdown+raw_tex+raw_html', '--to=json'],
-                                                   input=conclusion.read_text(encoding='utf-8'))))
-                blocks.extend(closing['blocks'])
         flush_answers()
         if ast is None:
             raise ValueError(f"{task['item']['id']}: нет текста")
