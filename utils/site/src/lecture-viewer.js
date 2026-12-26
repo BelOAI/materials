@@ -163,6 +163,8 @@ export class LectureViewer extends HTMLElement {
     this.controls.querySelector('[data-step="-1"]').disabled = number === 1;
     this.controls.querySelector('[data-step="1"]').disabled = number === this.pdf.numPages;
     const generation = ++this.generation;
+    this.renderTask?.cancel();
+    this.renderTask = null;
     this.lastWidth = this.renderWidth;
     try {
       const page = await this.pdf.getPage(number);
@@ -178,7 +180,13 @@ export class LectureViewer extends HTMLElement {
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', `Слайд ${number} из ${this.pdf.numPages}`);
       const render = page.render({ canvasContext: canvas.getContext('2d'), viewport, transform: [ratio, 0, 0, ratio, 0, 0] });
-      await render.promise;
+      this.renderTask = render;
+      try {
+        await render.promise;
+      } finally {
+        if (this.renderTask === render) this.renderTask = null;
+      }
+      if (generation !== this.generation || !this.isConnected) return;
       const text = await page.getTextContent();
       if (generation !== this.generation || !this.isConnected) return;
       this.surface.replaceChildren(canvas);
@@ -192,6 +200,8 @@ export class LectureViewer extends HTMLElement {
 
   disconnectedCallback() {
     ++this.generation;
+    this.renderTask?.cancel();
+    this.renderTask = null;
     this.events?.abort();
     if (this.pseudoFullscreen) {
       document.body.classList.remove("slides-fullscreen-open");
