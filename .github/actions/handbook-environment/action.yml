@@ -1,0 +1,32 @@
+name: Handbook environment
+description: Verify the release revision and prepare the PDF toolchain
+outputs:
+  sha:
+    description: Validated source revision
+    value: ${{ steps.source.outputs.sha }}
+  image:
+    description: Local build image
+    value: ${{ steps.environment.outputs.image }}
+  hash:
+    description: Build environment key
+    value: ${{ steps.environment.outputs.hash }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.14'
+    - name: Validate source
+      id: source
+      env:
+        RELEASE_REF: ${{ github.ref }}
+      shell: bash
+      run: python3 utils/scripts/handbook-release.py validate
+    - uses: ./.github/actions/ci-image
+      id: environment
+    - uses: actions/cache@v4
+      with:
+        path: .cache/build
+        key: handbook-pdf-${{ runner.os }}-${{ steps.environment.outputs.hash }}-${{ github.job }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          handbook-pdf-${{ runner.os }}-${{ steps.environment.outputs.hash }}-
