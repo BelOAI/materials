@@ -96,3 +96,15 @@ class BrowserPathTests(unittest.TestCase):
                     browser_executable(browser)
                 binary.touch()
                 self.assertEqual(browser_executable(browser), binary)
+
+    @unittest.skipUnless(os.environ.get('PDF_RENDER_TESTS') == '1', 'Нужно окружение Playwright')
+    def test_cache_tracks_selected_binary_contents(self):
+        from unittest.mock import patch
+        from handbook_svg import BROWSER_EXECUTABLE_ENV
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / 'chromium'
+            with patch.dict(os.environ, {BROWSER_EXECUTABLE_ENV: str(binary)}):
+                binary.write_bytes(b'first')
+                identity = renderer_identity()
+                binary.write_bytes(b'second')
+                self.assertNotEqual(renderer_identity(), identity)
