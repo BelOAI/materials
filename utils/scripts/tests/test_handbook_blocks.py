@@ -136,7 +136,8 @@ class SemanticBlocksTests(unittest.TestCase):
         # A long box must split while preserving every paragraph.
         long_source='::: {.callout type="warning"}\n\n'+'\n\n'.join(f'Paragraph {i}: '+('Long readable explanation. '*12) for i in range(18))+'\n\n:::\n'
         long_ast=json.loads(subprocess.check_output(['pandoc','-f','markdown','-t','json'],input=markdown(parse(long_source)),text=True))
-        ast['blocks']=prompt+[{'t':'RawBlock','c':['latex',r'\clearpage']}]+answers+long_ast['blocks']
+        heading={'t':'Header','c':[2,['feedback',['unnumbered'],[]],[{'t':'Str','c':'Feedback'}]]}
+        ast['blocks']=prompt+[{'t':'RawBlock','c':['latex',r'\clearpage']},heading]+answers+long_ast['blocks']
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp)
             for package in ('academichandbook','belarustextbook'):
@@ -146,7 +147,7 @@ class SemanticBlocksTests(unittest.TestCase):
                 env=dict(os.environ,TEXINPUTS=str(REPO_ROOT/'utils/latex/tex/latex')+'//'+os.pathsep+os.environ.get('TEXINPUTS',''))
                 result=subprocess.run(['pandoc','-f','json','--pdf-engine=pdflatex','--include-in-header',str(header),
                                 '--lua-filter',str(REPO_ROOT/'utils/pdf/keep-short-code.lua'),'-V','fontenc:T2A',
-                                '-V','classoption:twoside',
+                                '-V','classoption:twoside','--table-of-contents',
                                 '-o',str(target)],input=json.dumps(ast),text=True,env=env,capture_output=True)
                 self.assertEqual(result.returncode,0,result.stderr[-3000:])
                 with pymupdf.open(target) as document:
@@ -158,6 +159,7 @@ class SemanticBlocksTests(unittest.TestCase):
                     self.assertTrue(any(p.get_links() for p in document))
                     feedback=next(i for i,p in enumerate(document) if 'A second paragraph.' in p.get_text())
                     self.assertGreater(feedback,0)
+                    self.assertEqual([page for _,title,page in document.get_toc() if title=='Feedback'],[feedback+1])
                     self.assertNotIn('A second paragraph.',document[0].get_text())
 
     @unittest.skipUnless(shutil.which('pandoc'),'Pandoc required')

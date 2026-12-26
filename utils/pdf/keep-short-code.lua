@@ -80,6 +80,11 @@ function Header(block)
   if block.classes:includes('handbook-chapter-opening') then
     result[1] = pandoc.RawBlock('latex', '\\handbookopenchapter')
   end
+  -- With titlesec an unnumbered heading can inherit the preceding link target.
+  -- Set its anchor after any forced page break, before Pandoc writes the TOC entry.
+  if block.classes:includes('unnumbered') then
+    table.insert(result, 2, pandoc.RawBlock('latex', '\\phantomsection'))
+  end
   -- Explicit marks also cover unnumbered headings. Pandoc handles TeX escaping.
   local chapter = block.classes:includes('handbook-context-chapter')
   local section = block.classes:includes('handbook-context-section')
