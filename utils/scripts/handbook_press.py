@@ -196,7 +196,8 @@ def preflight(path, expected_profile_sha=PROFILE_SHA256):
                 embedded = font[2] != 'Type3' and bool(doc.extract_font(font[0])[3])
                 fonts[font[3]] = embedded and fonts.get(font[3], True)
                 if not embedded:
-                    errors.append(f'Стр. {number}: невстроенный или Type3 шрифт {font[3]}')
+                    errors.append(f'Стр. {number}: невстроенный или Type3 шрифт {font[3] or font[4]} '
+                                  f'({font[2]}, объект {font[0]})')
             for trace in page.get_texttrace():
                 if re.search(r'(?:SF(?:RM|BX|TI|TT)|CM(?:R|BX|TI|TT)|CMMI|CMSY)', trace['font'], re.I):
                     colour = trace.get('color', ())
@@ -220,7 +221,8 @@ def export_press(root, source, destination, frozen):
     import pymupdf
     if teaching_hashes(root) != frozen:
         raise ValueError('Учебные материалы изменились во время сборки')
-    profile = acquire_profile(root)
+    # Ghostscript сравнивает разрешённый путь с путём профиля буквально.
+    profile = acquire_profile(root).resolve()
     gs = shutil.which('gs')
     if not gs:
         raise ValueError('Для --press-ready необходим Ghostscript (gs)')
@@ -239,6 +241,12 @@ def export_press(root, source, destination, frozen):
                    '-sOutputFile=' + str(converted), '-c', '<</NeverEmbed []>> setdistillerparams', '-f', str(prepared)]
         process = subprocess.run(command, capture_output=True, text=True)
         if process.returncode:
+            diagnostics = root / '.cache/press-failures'
+            diagnostics.mkdir(parents=True, exist_ok=True)
+            (diagnostics / (destination.stem + '.json')).write_text(json.dumps({
+                'passed': False, 'stage': 'ghostscript', 'exit_code': process.returncode,
+                'stdout': process.stdout[-4000:], 'stderr': process.stderr[-4000:],
+            }, ensure_ascii=False, indent=2))
             raise ValueError('Ошибка Ghostscript:\n' + process.stdout + '\n' + process.stderr)
         finish_document(converted, result, profile)
         report = preflight(result)
@@ -258,6 +266,11 @@ def export_press(root, source, destination, frozen):
         report['text_preserved'] = _text(prepared) == _text(result)
         if not report['text_preserved']:
             report['errors'].append('Изменился извлечённый видимый текст при цветопреобразовании')
+            with pymupdf.open(prepared) as before, pymupdf.open(result) as after:
+                report['changed_text_pages'] = [
+                    i + 1 for i in range(max(len(before), len(after)))
+                    if i >= min(len(before), len(after)) or before[i].get_text() != after[i].get_text()
+                ]
         if teaching_hashes(root) != frozen:
             report['errors'].append('Учебные материалы изменились во время экспорта')
         report['teaching_sources_unchanged'] = teaching_hashes(root) == frozen

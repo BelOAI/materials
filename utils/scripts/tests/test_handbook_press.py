@@ -70,7 +70,9 @@ class PressTests(unittest.TestCase):
             self.fixture(root)
             frozen = teaching_hashes(root)
             profile = acquire_profile(REPO_ROOT)
-            with patch('handbook_press.acquire_profile', return_value=profile):
+            alias = root / 'profile.icc'
+            alias.symlink_to(profile)
+            with patch('handbook_press.acquire_profile', return_value=alias):
                 export_press(root, root / 'source.pdf', root / 'press/master.pdf', frozen)
             report = json.loads((root / 'press/preflight.json').read_text())
             self.assertTrue(report['passed'], report['errors'])
