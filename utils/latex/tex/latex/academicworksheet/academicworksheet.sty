@@ -32,6 +32,8 @@
 \RequirePackage[a4paper,margin=2cm]{geometry}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{enumitem}
+\RequirePackage{array}
+\RequirePackage{needspace}
 \RequirePackage{xcolor}
 
 \definecolor{acw@accent}{HTML}{8A6530}
@@ -75,6 +77,7 @@
 \renewcommand{\theacw@exercise}{\arabic{acw@exercise}}
 
 \newenvironment{exercise}{%
+  \needspace{4\baselineskip}%
   \refstepcounter{acw@exercise}%
   \par\vspace{0.75em}%
   {\color{acw@accentdark}\textbf{\ifacw@russian Задача\else Exercise\fi~\theacw@exercise.}}\par
@@ -86,7 +89,7 @@
 }
 
 \newcommand{\answerlines}[1]{%
-  \par\vspace{0.3em}%
+  \par\needspace{\dimexpr#1\baselineskip+\baselineskip\relax}\vspace{0.3em}%
   {\color{acw@rule}%
   \@tempcnta=0
   \loop\ifnum\@tempcnta<#1\relax
@@ -96,11 +99,10 @@
 }
 
 \newcommand{\answerbox}[1][3cm]{%
-  \par\vspace{0.3em}%
+  \par\needspace{\dimexpr#1+2\baselineskip\relax}\vspace{0.3em}%
   \noindent\fcolorbox{acw@rule}{acw@fill}{%
-    \parbox[t][#1][t]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-      \vspace{#1}%
-    }%
+    \rule{0pt}{#1}%
+    \makebox[\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{}%
   }%
   \par
 }
