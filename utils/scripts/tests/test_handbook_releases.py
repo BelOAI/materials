@@ -95,6 +95,29 @@ class PublishTests(unittest.TestCase):
                 release.publish('org/repo', 'ref', 'head', '123', self.folder)
         return requests, upload
 
+    def test_corrupt_reader_pair_never_mutates_release(self):
+        for name in release.PDF_ASSETS:
+            path = self.folder / name
+            original = path.read_bytes()
+            path.write_bytes(original + b'changed')
+            with self.subTest(name=name), patch.object(release, 'validate_ref', return_value='v2026.10.25'), \
+                    patch.object(release, 'pages', return_value=iter([])), patch.object(release, 'api') as api, \
+                    patch.object(release.subprocess, 'run') as upload:
+                with self.assertRaisesRegex(ValueError, 'SHA256SUMS'):
+                    release.publish('org/repo', 'ref', 'head', '123', self.folder)
+                api.assert_not_called()
+                upload.assert_not_called()
+            path.write_bytes(original)
+
+    def test_print_files_are_never_published_with_readers(self):
+        master = self.folder / 'private-press.pdf'
+        master.write_bytes(b'%PDF-example')
+        _, upload = self.publish('v2026.10.25', [])
+        command = list(map(str, upload.call_args.args[0]))
+        for asset in release.ASSETS:
+            self.assertIn(str(self.folder / asset), command)
+        self.assertNotIn(str(master), command)
+
     def test_new_release_uploads_draft_then_publishes_latest(self):
         calls, upload = self.publish('v2026.10.25', [])
         self.assertTrue(calls[0][1]['data']['draft'])
