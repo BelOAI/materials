@@ -56,10 +56,12 @@ class NotebookStageTests(unittest.TestCase):
             lesson.mkdir(parents=True)
             catalog = {
                 '_lessons': {'book/topic/part': dict(id='book/topic/part', _folder=root / 'src', status='draft',
-                                                      resources=[dict(path='example.ipynb')])},
+                                                      resources=[dict(path='example.ipynb'),
+                                                                 dict(path='helper.py', hidden=True)])},
                 '_chapters': {'book/topic': dict(id='book/topic', resources=[dict(path='input.zip')])},
             }
             other = chapter / 'previous' / 'data'
+            (lesson / 'helper.py').write_text('# Fixture')
             other.mkdir(parents=True)
             (other / 'table.csv').write_text('x\n1\n')
             catalog['_lessons']['book/topic/previous'] = dict(
@@ -72,6 +74,7 @@ class NotebookStageTests(unittest.TestCase):
             with zipfile.ZipFile(chapter / 'input.zip', 'w') as archive:
                 archive.writestr('data/points.csv', 'x\n2\n')
             notebook, = stage(catalog, root / 'ready', (root / 'src').resolve(), root)
+            self.assertFalse((notebook.parent / 'helper.py').exists())
             self.assertIsNone(check_notebooks([notebook], chapter_layout=True)[0][1])
             (notebook.parent.parent / '01-previous/data/table.csv').unlink()
             self.assertIn('AssertionError', check_notebooks([notebook], chapter_layout=True)[0][1])

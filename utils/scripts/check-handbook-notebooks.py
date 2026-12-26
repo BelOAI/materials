@@ -26,6 +26,9 @@ def stage(catalog, folder, selected, published=None):
         for item in ((chapter, lesson) if lesson['id'] in chosen else (lesson,)):
             source = published / 'handbooks' / item['id'] if published else item['_folder']
             for resource in item.get('resources', []):
+                # Проверяем запуск с теми файлами, которые предлагается скачать ученику.
+                if resource.get('hidden'):
+                    continue
                 name = resource['path']
                 if lesson['id'] not in chosen and not name.startswith('data/'):
                     continue
