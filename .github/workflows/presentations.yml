@@ -12,6 +12,7 @@ on:
       - 'utils/scripts/**'
       - 'utils/site/**'
       - '.github/workflows/**'
+      - '.github/actions/**'
       - 'build/**'
       - '.github/ci/**'
       - '.dockerignore'
