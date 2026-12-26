@@ -18,8 +18,6 @@ learning_outcomes:
 resources:
   - path: notebook.ipynb
     label: Пример на Python (.ipynb)
-  - path: media/forest.svg
-    label: Как устроен случайный лес (.svg)
 references:
   - label: Яндекс — Ансамбли в машинном обучении
     url: https://education.yandex.ru/handbook/ml/article/ansambli-v-mashinnom-obuchenii

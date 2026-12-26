@@ -13,24 +13,9 @@ authors:
 - name: Алексей Толстиков
 resources:
 - path: images.zip
-  label: Изображения для первого запуска (.zip)
-- path: data/SOURCES.txt
-  label: Происхождение изображений и подготовка данных
+  label: Изображения для практики (.zip)
 - path: requirements.txt
-  label: Библиотеки примеров (.txt)
-- path: data/SHA256SUMS.json
-  label: SHA256SUMS.json
-- path: data/brick.png
-  label: brick.png
-- path: data/chelsea.png
-  label: chelsea.png
-- path: data/coffee-crop.png
-  label: coffee-crop.png
-- path: data/coffee.png
-  label: coffee.png
-- path: data/grass.png
-  label: grass.png
-- path: data/rocket.jpg
-  label: rocket.jpg
+  label: Список библиотек для установки (.txt)
 - path: experiment-results.json
   label: Проверенные результаты и версии (.json)
+  hidden: true

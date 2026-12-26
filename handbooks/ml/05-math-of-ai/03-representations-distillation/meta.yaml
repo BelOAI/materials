@@ -10,8 +10,6 @@ authors:
 resources:
   - path: notebook.ipynb
     label: Практика и эксперименты (.ipynb)
-  - path: media/concept.svg
-    label: Схема представлений и ученика (.svg)
 references:
   - label: Distilling the Knowledge in a Neural Network
     url: https://arxiv.org/abs/1503.02531

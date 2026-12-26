@@ -10,8 +10,6 @@ authors:
 resources:
   - path: notebook.ipynb
     label: Практика и эксперименты (.ipynb)
-  - path: media/concept.svg
-    label: Схема ключевого механизма (.svg)
 references:
   - label: Learning Transferable Visual Models From Natural Language Supervision
     url: https://arxiv.org/abs/2103.00020

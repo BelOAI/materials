@@ -21,14 +21,6 @@ learning_outcomes:
 resources:
   - path: notebook.ipynb
     label: Эксперименты с K-means (.ipynb)
-  - path: media/clouds-iterations.svg
-    label: Начало и первый раунд K-means (.svg)
-  - path: media/clouds-rounds-2-3.svg
-    label: Второй и третий раунды K-means (.svg)
-  - path: media/clouds-rounds-4-5.svg
-    label: Четвёртый и пятый раунды K-means (.svg)
-  - path: media/iris-scatter.svg
-    label: Ирисы — виды и группы K-means (.svg)
 references:
   - label: ODS.ai — курс по классическим моделям ML
     url: https://ods.ai/tracks/classic-models-autumn26

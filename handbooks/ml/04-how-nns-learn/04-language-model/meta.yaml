@@ -10,8 +10,6 @@ authors:
 resources:
   - path: notebook.ipynb
     label: Практика и эксперименты (.ipynb)
-  - path: media/concept.svg
-    label: Схема ключевого механизма (.svg)
 references:
   - label: Hugging Face — Causal language modeling
     url: https://huggingface.co/docs/transformers/tasks/language_modeling

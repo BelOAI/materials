@@ -399,6 +399,24 @@ resources:
         self.assertIn('href="./"', preview)
         self.assertIn('src="media/image.svg"', preview)
 
+    def test_preview_links_accept_encoded_ids_and_reject_missing_targets(self):
+        folder = self.output / 'handbooks'
+        folder.mkdir()
+        preview = folder / 'sample.html'
+        preview.write_text('<h2 id="%D0%90">A</h2><a href="#%D0%90">Link</a>')
+        validate_links(self.output)
+        for href in ('#missing', 'missing.csv'):
+            with self.subTest(href=href):
+                preview.write_text(f'<a href="{href}">Link</a>')
+                with self.assertRaises(ValueError):
+                    validate_links(self.output)
+
+    def test_resource_visibility_is_boolean(self):
+        folder = self.paragraph()
+        self.metadata(folder, resources=[dict(path='notebook.ipynb', label='Notebook', hidden='false')])
+        with self.assertRaisesRegex(ValueError, 'hidden'):
+            load_handbook(self.root)
+
     def test_cross_lesson_resources_rewrite_in_pages_and_notebook_previews(self):
         folder = self.paragraph()
         sibling = self.chapter / '02-other'
@@ -408,7 +426,7 @@ resources:
         (sibling / 'meta.yaml').write_text(yaml.safe_dump(dict(
             slug='other', title='Other', description='Fixture.', status='draft',
             build=True, authors=['Fixture Writer'], resources=[
-                dict(path='attachments/example.zip', label='Archive'),
+                dict(path='attachments/example.zip', label='Archive', hidden=True),
             ],
         )))
         self.metadata(self.chapter, paragraphs=[folder.name, sibling.name])
@@ -446,6 +464,10 @@ resources:
             self.assertIn('href="../other/attachments/example.zip"', html)
             self.assertIn('href="../../intro/data/example.csv"', html)
         self.assertEqual((destination.parent / 'other/data/shared #1.csv').read_bytes(), b'x\n1\n')
+        self.assertEqual((destination.parent / 'other/attachments/example.zip').read_bytes(), b'fixture archive')
+        sibling_html = (destination.parent / 'other/index.html').read_text()
+        self.assertNotIn('attachments/example.zip', sibling_html)
+        self.assertNotIn('<ul></ul>', sibling_html)
         validate_links(self.output)
 
     def test_paragraph_resources_export_sync_and_deletion(self):
@@ -454,6 +476,8 @@ resources:
         dest = self.output / 'handbooks/ml/classic-ml/example'
         self.assertEqual((dest / 'data/sample.csv').read_bytes(), (folder / 'data/sample.csv').read_bytes())
         html = (dest / 'index.html').read_text()
+        self.assertIn('href="data/sample.csv" download', html)
+        self.assertIn('href="notebook.html"', html)
         self.assertIn('media/image.svg', html)
         self.assertIn('<math', html)
         self.assertIn('Автор: Fixture Writer', html)

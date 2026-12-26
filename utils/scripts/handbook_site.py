@@ -65,7 +65,8 @@ class PageLinks(HTMLParser):
 
 
 def validate_links(output: Path) -> None:
-    pages = {p.resolve(): PageLinks(p.read_text(encoding='utf-8')) for p in (output / 'handbooks').rglob('index.html')}
+    # Проверяем и страницы учебника, и HTML-превью ноутбуков.
+    pages = {p.resolve(): PageLinks(p.read_text(encoding='utf-8')) for p in (output / 'handbooks').rglob('*.html')}
     for page, parsed in pages.items():
         for href in parsed.urls:
             url = urlsplit(href)
@@ -80,7 +81,8 @@ def validate_links(output: Path) -> None:
                 raise ValueError(f'{page.relative_to(output.resolve())}: недоступная ссылка {href}')
             if url.fragment and target.suffix == '.html':
                 anchors = pages.get(target) or PageLinks(target.read_text(encoding='utf-8'))
-                if unquote(url.fragment) not in anchors.ids:
+                # nbconvert оставляет процентное кодирование и в самом id заголовка.
+                if url.fragment not in anchors.ids and unquote(url.fragment) not in anchors.ids:
                     raise ValueError(f'Отсутствует якорь: {href}')
 
 
@@ -262,7 +264,7 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
             target = destination / resource['path']
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, target)
-            content += '<li>' + link(resource['path'], resource['label'], ' download')
+            preview_link = ''
             if target.suffix == '.ipynb':
                 notebook = notebook_authors(json.loads(src.read_text(encoding='utf-8')), item.get('authors'), include_credit=True)
                 target.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -285,9 +287,10 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
                     }
                     preview.write_text(source_links(preview.read_text(encoding='utf-8'), notebook_item, items, source),
                                        encoding='utf-8')
-                    content += ' · ' + link(str(Path(resource['path']).with_suffix('.html')), 'Открыть в браузере')
-            content += '</li>'
-        content = '<h2>Файлы</h2><ul>' + content + '</ul>' if content else ''
+                    preview_link = ' · ' + link(str(Path(resource['path']).with_suffix('.html')), 'Открыть в браузере')
+            if not resource.get('hidden'):
+                content += '<li>' + link(resource['path'], resource['label'], ' download') + preview_link + '</li>'
+        content = '<h2>Материалы для практики</h2><ul>' + content + '</ul>' if content else ''
         if item.get('references'):
             content += '<h2>Дополнительные материалы</h2><ul>' + ''.join(
                 '<li>' + link(ref['url'], ref['label']) + '</li>' for ref in item['references']) + '</ul>'

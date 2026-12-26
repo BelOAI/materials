@@ -35,3 +35,4 @@ resources:
   label: Вычисления и задания на Python (.ipynb)
 - path: generate_figures.py
   label: Исходник рисунков 1–7 (.py)
+  hidden: true

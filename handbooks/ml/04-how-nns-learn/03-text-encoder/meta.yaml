@@ -10,8 +10,6 @@ authors:
 resources:
   - path: notebook.ipynb
     label: Практика и эксперименты (.ipynb)
-  - path: media/concept.svg
-    label: Схема ключевого механизма (.svg)
 references:
   - label: 'BERT: Pre-training of Deep Bidirectional Transformers'
     url: https://arxiv.org/abs/1810.04805

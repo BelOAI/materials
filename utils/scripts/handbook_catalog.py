@@ -93,6 +93,8 @@ def validate_resources(folder, item, allow_missing_synced=False):
                 or not nonempty(resource.get('path')) or resource['path'] in seen):
             raise ValueError(f'{folder}: неверный или повторный ресурс')
         path = resource['path']
+        if not isinstance(resource.get('hidden', False), bool):
+            raise ValueError(f'{folder}: у ресурса {path} поле hidden должно быть логическим')
         if path in {'index.html', 'content.md', 'meta.yaml', 'meta.yml', 'README.md'} or any(p.startswith(('_', '.')) for p in Path(path).parts):
             raise ValueError(f'{folder}: служебный ресурс {path}')
         if not (allow_missing_synced and item.get('sync_notebook') and path == 'notebook.ipynb' and not (folder / path).exists()):

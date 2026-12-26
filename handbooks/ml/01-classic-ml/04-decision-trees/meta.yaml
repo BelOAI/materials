@@ -18,14 +18,12 @@ learning_outcomes:
 resources:
   - path: notebook.ipynb
     label: Практика и решения (.ipynb)
-  - path: media/print-time-tree.svg
-    label: Схема дерева (.svg)
-  - path: media/decision-regions.svg
-    label: Карты областей прогноза (.svg)
   - path: plot_regions.py
     label: Код построения карты (.py)
+    hidden: true
   - path: stump_solution.py
     label: Решение задачи CodeRun (.py)
+    hidden: true
 references:
   - label: CodeRun №345 — Решающий пень
     url: https://coderun.yandex.ru/problem/stump

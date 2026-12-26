@@ -10,8 +10,6 @@ authors:
 resources:
   - path: notebook.ipynb
     label: Практика и эксперименты (.ipynb)
-  - path: media/concept.svg
-    label: Схема ключевого механизма (.svg)
 references:
   - label: PyTorch — ResNet
     url: https://pytorch.org/vision/stable/models/resnet.html
