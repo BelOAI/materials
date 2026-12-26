@@ -243,6 +243,13 @@ def _load_sections(handbook, book, allow_missing_synced):
             validate_resources(para_folder, item, allow_missing_synced)
             chapter['lessons'].append(item['id'])
             paragraphs[item['id']] = item
+        if chapter['status'] != 'planned' and (folder / 'conclusion.md').is_file():
+            if identifier + '/conclusion' in chapter['lessons']:
+                raise ValueError(f'{folder}: адрес conclusion занят параграфом')
+            chapter['_closing'] = dict(id=identifier + '/conclusion', title='Заключение',
+                                       description='Итоги главы и проверка готовности к следующей теме.',
+                                       _folder=folder, _content=local_file(folder, 'conclusion.md'),
+                                       _conclusion=True)
         sections.append(chapter)
     handbook['sections'] = sections
     book['_lessons'].update(paragraphs)
