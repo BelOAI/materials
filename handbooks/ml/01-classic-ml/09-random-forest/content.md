@@ -135,15 +135,23 @@ print(sample, "разных заказов:", len(set(sample)))
 
 Сравним дерево и случайный лес на 300 искусственно созданных заказах из [статьи о признаках и регуляризации](../07-features-regularization/content.md). По высоте, числу цветов и объёму пластика модели предсказывают время печати. Для проверки разделим заказы на три части. Трижды обучим каждую модель: каждый раз две части используем для обучения, а оставшуюся — для проверки. Так каждый заказ один раз окажется в проверочной части. Дерево и лес будем обучать и проверять на одних и тех же частях, чтобы сравнение было справедливым.
 
-В таблице `minutes` — ответ, поэтому его нельзя передавать как признак; `order_id` служит только для сопоставления строк. Запускайте код из папки занятия, сохраняя соседний каталог 1.7:
+В таблице `minutes` — ответ, поэтому его нельзя передавать как признак; `order_id` служит только для сопоставления строк.
+
+Скачайте таблицу `train.csv` из материалов к этому параграфу и сохраните её в папке `data` рядом с ноутбуком.
 
 ```python
+from pathlib import Path
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import KFold, cross_val_score
 from sklearn.tree import DecisionTreeRegressor
 
-train = pd.read_csv("../07-features-regularization/data/train.csv")
+folder = Path("data") if Path("data/train.csv").is_file() else Path(".")
+train_file = folder / "train.csv"
+if not train_file.exists():
+    train_file = Path("../07-features-regularization/data/train.csv")
+    folder = Path("data")
+train = pd.read_csv(train_file)
 features = ["height_cm", "colors", "plastic_cm3"]
 X, y = train[features], train["minutes"]
 folds = KFold(n_splits=3, shuffle=True, random_state=42)

@@ -86,7 +86,7 @@ def validate_links(output: Path) -> None:
                     raise ValueError(f'Отсутствует якорь: {href}')
 
 
-def source_links(html, item, items, source):
+def source_links(html, item, items, source, *, practice=False):
     routes = {entry['_content'].resolve(): entry['id'] for entry in items if '_content' in entry}
     routes.update({(entry['_folder'] / 'README.md').resolve(): entry['id']
                    for entry in items if not entry.get('_conclusion')})
@@ -98,7 +98,8 @@ def source_links(html, item, items, source):
         if '_content' not in entry or entry.get('_conclusion'):
             continue
         folder = entry['_folder']
-        paths = {Path(resource['path']) for resource in entry.get('resources', [])}
+        paths = {Path(resource['path']) for resource in entry.get('resources', [])
+                 if 'from_paragraph' not in resource}
         # Индекс файлов совпадает с правилами публикации publish_files.
         paths.update(path.relative_to(folder)
                      for directory in ('media', 'data')
@@ -107,6 +108,9 @@ def source_links(html, item, items, source):
                                                   for part in path.relative_to(folder).parts))
         for path in paths:
             resources[local_file(folder, path.as_posix())] = posixpath.join(entry['id'], path.as_posix())
+    listed = {posixpath.join(item['id'], r['path']) for r in item.get('resources', [])
+              if not r.get('hidden') and 'from_paragraph' not in r} if practice else set()
+
     def replace(match):
         url = urlsplit(unescape(match[3]))
         if not url.path or url.scheme or url.netloc or url.path.startswith('/'):
@@ -117,6 +121,9 @@ def source_links(html, item, items, source):
         if candidate in routes:
             target = posixpath.relpath(routes[candidate], item['id']) + '/'
         elif candidate in resources:
+            if (match[1] == 'href' and resources[candidate] in listed
+                    and not url.query and not url.fragment):
+                return 'href="#practice-files"'
             target = quote(posixpath.relpath(resources[candidate], item['id']), safe='/')
         else:
             return match[0]
@@ -220,11 +227,9 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
                             or identifier.startswith(s['id'] + '/')), None)
             if section:
                 trail.append((section['id'], numbered_title(section, chapter=True)))
-            if trail[-1][0] != identifier:
-                trail.append((identifier, heading))
             breadcrumbs = '<nav class="breadcrumbs" aria-label="Путь к странице"><ol>' + ''.join(
-                '<li>' + (escape(label) if target == identifier else navlink(target, label, identifier)) + '</li>'
-                for target, label in trail) + '</ol></nav>'
+                '<li>' + navlink(target, label, identifier) + '</li>'
+                for target, label in trail if target != identifier) + '</ol></nav>'
         nav += ('<hr><ul><li>' + link(root, 'Занятия курса') + '</li><li>'
                 + link(root + 'materials/', 'Все материалы') + '</li><li>'
                 + link(root + 'contests/', 'Разборы контестов') + '</li>')
@@ -234,8 +239,6 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
             prefix = ('Глава ' if identifier in book['_chapters'] else '') + current['_number'] + '. '
             content = re.sub(r'(<h1\b[^>]*>)', lambda m: m[0] + escape(prefix), content, count=1)
         body = content if re.search(r'<h1\b', content) else '<h1>' + escape(heading) + '</h1>' + content
-        note = '<p class="draft-note"><span class="draft-badge">Черновик</span><span>Материалы дорабатываются и будут дополняться.</span></p>'
-        body = re.sub(r'(</h1>)', lambda match: match[0] + note, body, count=1)
         write_page(source, output, weeks, path, heading, description,
                    '<div class="handbook-content">' + breadcrumbs + body + '</div>', 'handbook' if handbook else 'handbooks', root,
                    navigation_override=nav, navigation_top=top,
@@ -260,6 +263,11 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
                         shutil.copyfile(src, target)
         content = ''
         for resource in item.get('resources', []):
+            if 'from_paragraph' in resource:
+                if not resource.get('hidden'):
+                    href = '../' + resource['from_paragraph'] + '/' + resource['path']
+                    content += '<li>' + link(href, resource['label'], ' download') + '</li>'
+                continue
             src = local_file(folder, resource['path'])
             target = destination / resource['path']
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -285,12 +293,15 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
                         '_folder': src.parent,
                         'id': posixpath.normpath(posixpath.join(item['id'], str(Path(resource['path']).parent))),
                     }
-                    preview.write_text(source_links(preview.read_text(encoding='utf-8'), notebook_item, items, source),
-                                       encoding='utf-8')
+                    html = source_links(preview.read_text(encoding='utf-8'), notebook_item, items, source)
+                    title = escape(numbered_title(item) + ' — ' + resource['label'])
+                    html = re.sub(r'<title>.*?</title>', lambda _: '<title>' + title + '</title>',
+                                  html, count=1, flags=re.S)
+                    preview.write_text(html, encoding='utf-8')
                     preview_link = ' · ' + link(str(Path(resource['path']).with_suffix('.html')), 'Открыть в браузере')
             if not resource.get('hidden'):
                 content += '<li>' + link(resource['path'], resource['label'], ' download') + preview_link + '</li>'
-        content = '<h2>Материалы для практики</h2><ul>' + content + '</ul>' if content else ''
+        content = '<h2 id="practice-files">Материалы для практики</h2><ul>' + content + '</ul>' if content else ''
         if item.get('references'):
             content += '<h2>Дополнительные материалы</h2><ul>' + ''.join(
                 '<li>' + link(ref['url'], ref['label']) + '</li>' for ref in item['references']) + '</ul>'
@@ -298,9 +309,9 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
 
     for item in texts:
         publish_files_html = '' if item.get('_conclusion') else publish_files(item)
-        item['_html'] = source_links(rendered[item['id']]['html'], item, items, source) + publish_files_html
+        item['_html'] = source_links(rendered[item['id']]['html'], item, items, source, practice=True) + publish_files_html
     page('', book['title'], book['description'], landing['_html'])
-    by_id = {item['id']: item for item in texts}
+    by_id = {item['id']: item for item in items}
     for handbook in handbooks:
         sections = handbook['sections']
         overview = handbook_contents(handbook, book['_lessons'], conclusions)
@@ -308,8 +319,9 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
         lessons = [book['_lessons'][identifier] for section in sections for identifier in section['lessons']]
         route = []
         for section in sections:
-            if section['slug'] == 'intro' and '_content' in section:
-                route.append(section['id'])
+            if section['status'] == 'planned':
+                continue
+            route.append(section['id'])
             route.extend(identifier for identifier in section['lessons']
                          if book['_lessons'][identifier]['status'] != 'planned')
             if section['id'] in conclusions:
@@ -321,7 +333,7 @@ def publish_handbook(source: Path, output: Path, weeks: list) -> None:
                 content += note
             else:
                 content += authors_html(section['authors']) + section.get('_html', '')
-                if section['lessons']:
+                if section['lessons'] and not (section['slug'] == 'intro' and len(section['lessons']) == 1):
                     content += '<h2>Содержание</h2><ol class="handbook-section-contents">'
                     for para_id in section['lessons']:
                         paragraph = book['_lessons'][para_id]
@@ -367,5 +379,5 @@ def pagination(identifier, route, items):
     for offset, label, rel in [(-1, '← ', 'prev'), (1, 'Далее: ', 'next')]:
         if 0 <= index + offset < len(route):
             target = route[index + offset]
-            links += link(root + 'handbooks/' + target + '/', label + numbered_title(items[target]), f' rel="{rel}"')
+            links += link(root + 'handbooks/' + target + '/', label + numbered_title(items[target], chapter='lessons' in items[target]), f' rel="{rel}"')
     return '<nav class="week-pagination" aria-label="Переходы между параграфами">' + links + '</nav>'

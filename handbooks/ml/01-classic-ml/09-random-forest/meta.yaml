@@ -18,6 +18,9 @@ learning_outcomes:
 resources:
   - path: notebook.ipynb
     label: Пример на Python (.ipynb)
+  - path: data/train.csv
+    from_paragraph: features-regularization
+    label: Обучающие заказы из § 1.7 (.csv)
 references:
   - label: Яндекс — Ансамбли в машинном обучении
     url: https://education.yandex.ru/handbook/ml/article/ansambli-v-mashinnom-obuchenii

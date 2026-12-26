@@ -305,13 +305,6 @@ body:is([data-page="handbook"], [data-page="contest"], [data-page="contests"]) .
   .handbook-content th, .handbook-content td { padding: 4px 8px; }
 }
 
-/* Статус учебника: заметная метка без имитации кнопки. */
-.handbook-content .draft-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
-.handbook-content .draft-badge { display: inline-block; flex: none; padding: 4px 12px; border: 1px solid #9a6700; border-radius: 999px; background: #fff1b8; color: #6b4300; font-size: 14px; line-height: 1.4; font-weight: 700; }
-@media (prefers-color-scheme: dark) {
-  .handbook-content .draft-badge { background: #493812; color: #ffe5a3; border-color: #a88638; }
-}
-
 .material .authors { margin: 4px 0 8px; color: var(--muted); font-size: .9em; }
 
 /* Лекция задаёт порядок чтения страницы недели. */

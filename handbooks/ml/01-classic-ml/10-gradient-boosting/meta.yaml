@@ -19,6 +19,9 @@ sync_notebook: true
 resources:
   - path: notebook.ipynb
     label: Практика и решения (.ipynb)
+  - path: data/train.csv
+    from_paragraph: features-regularization
+    label: Обучающие заказы из § 1.7 (.csv)
   - path: data/final.csv
     label: Итоговые заказы без ответов (.csv)
   - path: data/final_answers.csv

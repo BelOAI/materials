@@ -374,6 +374,50 @@ resources:
         self.assertIn('<h1>Setup</h1>', unnumbered)
         self.assertNotIn('0.1.', unnumbered)
 
+    @patch('handbook_site.export_notebook', return_value=False)
+    def test_chapter_without_intro_text_is_on_reading_route(self, export):
+        self.paragraph()
+        publish_handbook(self.root, self.output, [])
+        root = self.output / 'handbooks/ml'
+        intro = (root / 'intro/index.html').read_text()
+        chapter = (root / 'classic-ml/index.html').read_text()
+        lesson = (root / 'classic-ml/example/index.html').read_text()
+        self.assertIn('classic-ml/" rel="next"', intro)
+        self.assertIn('intro/" rel="prev"', chapter)
+        self.assertIn('classic-ml/example/" rel="next"', chapter)
+        self.assertIn('classic-ml/" rel="prev"', lesson)
+        trail = lesson.split('class="breadcrumbs"', 1)[1].split('</nav>', 1)[0]
+        self.assertNotIn('classic-ml/example/', trail)
+        self.assertIn('classic-ml/', trail)
+        self.assertNotIn('class="draft-note"', lesson)
+        self.assertEqual(lesson.count('href="data/sample.csv"'), 1)
+        self.assertIn('href="#practice-files"', lesson)
+
+    @patch('handbook_site.export_notebook', return_value=False)
+    def test_only_visible_files_from_previous_lessons_can_be_shared(self, export):
+        first = self.paragraph()
+        second = self.chapter / '02-followup'
+        second.mkdir()
+        (second / 'README.md').write_text('# Next')
+        (second / 'content.md').write_text('Next')
+        resource = dict(path='data/sample.csv', from_paragraph='example', label='Input')
+        (second / 'meta.yaml').write_text(yaml.safe_dump(dict(
+            slug='followup', title='Next', description='Next', authors=['Writer'],
+            status='draft', build=True, resources=[resource])))
+        self.metadata(self.chapter, paragraphs=[first.name, second.name])
+        publish_handbook(self.root, self.output, [])
+        html = (self.output / 'handbooks/ml/classic-ml/followup/index.html').read_text()
+        self.assertIn('href="../example/data/sample.csv" download', html)
+        for change in (dict(from_paragraph='../example'), dict(from_paragraph='missing'),
+                       dict(path='notebook.ipynb'), dict(path='data/private.csv')):
+            self.metadata(second, resources=[resource | change])
+            with self.assertRaises(ValueError):
+                load_handbook(self.root)
+        self.metadata(second, resources=[resource])
+        self.metadata(first, resources=[dict(path='data/sample.csv', label='Input', hidden=True)])
+        with self.assertRaises(ValueError):
+            load_handbook(self.root)
+
     def test_only_local_notebook_downloads(self):
         from handbook_site import source_links
         folder = self.paragraph()
@@ -388,13 +432,14 @@ resources:
     def test_notebook_preview_rewrites_source_routes(self):
         self.paragraph()
         def export(path, **kwargs):
-            path.with_suffix('.html').write_text('<html><head></head><body>'
+            path.with_suffix('.html').write_text('<html><head><title>preview</title></head><body>'
                 '<a href="../../00-intro/README.md?mode=read#fixture">Intro</a>'
                 '<a href="content.md">Text</a><img src="media/image.svg"></body></html>')
             return True
         with patch('handbook_site.export_notebook', side_effect=export):
             publish_handbook(self.root, self.output, [])
         preview = (self.output / 'handbooks/ml/classic-ml/example/notebook.html').read_text()
+        self.assertNotIn('<title>preview</title>', preview)
         self.assertIn('href="../../intro/?mode=read#fixture"', preview)
         self.assertIn('href="./"', preview)
         self.assertIn('src="media/image.svg"', preview)

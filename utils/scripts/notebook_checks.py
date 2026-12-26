@@ -25,11 +25,6 @@ def _execute_notebook(arguments):
 
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
-        if len(arguments) > 3 and arguments[3]:
-            for sibling in path.parent.parent.iterdir():
-                if sibling != path.parent and (sibling / 'data').is_dir():
-                    shutil.copytree(sibling / 'data', folder / sibling.name / 'data')
-            folder /= path.parent.name
         shutil.copytree(path.parent, folder, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns('__pycache__', '.cache', '_*'))
         if data:
@@ -53,9 +48,9 @@ def _execute_notebook(arguments):
     return str(path), None
 
 
-def check_notebooks(paths, data=None, *, chapter_layout=False):
+def check_notebooks(paths, data=None):
     workers = max(1, int(os.environ.get('NOTEBOOK_TEST_WORKERS', '1')))
-    arguments = [(str(path), str(data) if data else None, 120, chapter_layout) for path in sorted(paths)]
+    arguments = [(str(path), str(data) if data else None, 120) for path in sorted(paths)]
     if workers == 1:
         return list(map(execute_notebook, arguments))
     with ProcessPoolExecutor(max_workers=workers) as pool:

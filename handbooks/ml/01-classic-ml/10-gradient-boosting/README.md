@@ -4,7 +4,7 @@
 
 [Текст](content.md) · [Ноутбук](notebook.ipynb) · [Итоговые заказы](data/final.csv) · [Ответы](data/final_answers.csv) · [Схема](media/first-step.svg) · [Код проверки](evaluate.py)
 
-Для запуска нужен [учебный набор из занятия 1.7](../07-features-regularization/data/train.csv). Запускайте ноутбук из папки этого параграфа, сохраняя соседние каталоги главы. Нужны `pandas` и `scikit-learn` из [среды учебника](../../00-intro/01-environment/requirements.txt). Новую итоговую сотню создаёт [генератор](data/generate.py).
+Для запуска нужен [учебный набор из занятия 1.7](../07-features-regularization/data/train.csv). При отдельном скачивании поместите `train.csv`, `final.csv` и `final_answers.csv` в папку `data` рядом с ноутбуком. Нужны `pandas` и `scikit-learn` из [среды учебника](../../00-intro/01-environment/requirements.txt). Новую итоговую сотню создаёт [генератор](data/generate.py).
 
 ## Источники и адаптация
 

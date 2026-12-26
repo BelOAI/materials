@@ -14,24 +14,22 @@ def stage(catalog, folder, selected, published=None):
     notebooks = []
     lessons = [item for item in catalog['_lessons'].values() if item['status'] != 'planned']
     chosen = {item['id'] for item in lessons if item['_folder'].resolve().is_relative_to(selected)}
-    chapters = {key.rsplit('/', 1)[0] for key in chosen}
     for lesson in lessons:
-        chapter_id = lesson['id'].rsplit('/', 1)[0]
-        if chapter_id not in chapters:
+        if lesson['id'] not in chosen:
             continue
+        chapter_id = lesson['id'].rsplit('/', 1)[0]
         chapter = catalog['_chapters'][chapter_id]
-        # Код учеников использует относительные пути к данным соседнего занятия.
         target = folder / chapter_id / lesson['_folder'].name
         target.mkdir(parents=True)
-        for item in ((chapter, lesson) if lesson['id'] in chosen else (lesson,)):
-            source = published / 'handbooks' / item['id'] if published else item['_folder']
+        for item in (chapter, lesson):
             for resource in item.get('resources', []):
                 # Проверяем запуск с теми файлами, которые предлагается скачать ученику.
                 if resource.get('hidden'):
                     continue
                 name = resource['path']
-                if lesson['id'] not in chosen and not name.startswith('data/'):
-                    continue
+                owner = (catalog['_lessons'][chapter_id + '/' + resource['from_paragraph']]
+                         if 'from_paragraph' in resource else item)
+                source = published / 'handbooks' / owner['id'] if published else owner['_folder']
                 file = local_file(source, name)
                 if file.suffix == '.zip' and item is chapter:
                     # Распаковываем рядом с ноутбуком, как указано в инструкции ученику.
@@ -46,7 +44,7 @@ def stage(catalog, folder, selected, published=None):
                     if destination.exists() and destination.read_bytes() != file.read_bytes():
                         raise ValueError(f'Расхождение файлов: {file}')
                     shutil.copyfile(file, destination)
-                    if file.suffix == '.ipynb' and lesson['id'] in chosen:
+                    if file.suffix == '.ipynb':
                         notebooks.append(destination)
     return notebooks
 
@@ -62,7 +60,7 @@ def main():
         if not notebooks:
             parser.error('В выбранном разделе нет опубликованных ноутбуков')
         failures = 0
-        for path, error in check_notebooks(notebooks, chapter_layout=True):
+        for path, error in check_notebooks(notebooks):
             print(Path(path).relative_to(root), error or 'OK', flush=True)
             failures += error is not None
         return int(failures > 0)

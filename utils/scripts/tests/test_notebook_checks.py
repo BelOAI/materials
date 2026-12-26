@@ -57,11 +57,12 @@ class NotebookStageTests(unittest.TestCase):
             catalog = {
                 '_lessons': {'book/topic/part': dict(id='book/topic/part', _folder=root / 'src', status='draft',
                                                       resources=[dict(path='example.ipynb'),
+                                                                 dict(path='data/table.csv', from_paragraph='previous'),
                                                                  dict(path='helper.py', hidden=True)])},
                 '_chapters': {'book/topic': dict(id='book/topic', resources=[dict(path='input.zip')])},
             }
-            other = chapter / 'previous' / 'data'
             (lesson / 'helper.py').write_text('# Fixture')
+            other = chapter / 'previous' / 'data'
             other.mkdir(parents=True)
             (other / 'table.csv').write_text('x\n1\n')
             catalog['_lessons']['book/topic/previous'] = dict(
@@ -70,14 +71,16 @@ class NotebookStageTests(unittest.TestCase):
             (lesson / 'example.ipynb').write_text(json.dumps({
                 'nbformat': 4, 'nbformat_minor': 5, 'metadata': {},
                 'cells': [dict(id='point', cell_type='code', metadata={}, outputs=[], execution_count=None,
-                               source="from pathlib import Path\nassert Path('../01-previous/data/table.csv').exists()")]}))
+                               source="from pathlib import Path\nassert Path('data/table.csv').is_file()\nassert not Path('../01-previous').exists()")]}))
             with zipfile.ZipFile(chapter / 'input.zip', 'w') as archive:
                 archive.writestr('data/points.csv', 'x\n2\n')
             notebook, = stage(catalog, root / 'ready', (root / 'src').resolve(), root)
             self.assertFalse((notebook.parent / 'helper.py').exists())
-            self.assertIsNone(check_notebooks([notebook], chapter_layout=True)[0][1])
-            (notebook.parent.parent / '01-previous/data/table.csv').unlink()
-            self.assertIn('AssertionError', check_notebooks([notebook], chapter_layout=True)[0][1])
+            self.assertIsNone(check_notebooks([notebook])[0][1])
+            self.assertEqual((notebook.parent / 'data/table.csv').read_text(), 'x\n1\n')
+            self.assertFalse((notebook.parent.parent / '01-previous').exists())
+            (notebook.parent / 'data/table.csv').unlink()
+            self.assertIn('AssertionError', check_notebooks([notebook])[0][1])
             self.assertEqual((notebook.parent / 'data/points.csv').read_text(), 'x\n2\n')
             with zipfile.ZipFile(chapter / 'input.zip', 'w') as archive:
                 archive.writestr('../outside', 'bad')
