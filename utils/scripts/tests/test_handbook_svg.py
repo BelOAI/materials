@@ -79,3 +79,20 @@ class SvgRenderingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'SVG'):
                 render_svg(svg, pdf)
             self.assertFalse(pdf.exists())
+
+
+class BrowserPathTests(unittest.TestCase):
+    def test_override_and_default(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from handbook_svg import browser_executable, BROWSER_EXECUTABLE_ENV
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / 'browser'
+            browser = SimpleNamespace(chromium=SimpleNamespace(executable_path=__file__))
+            with patch.dict(os.environ, {BROWSER_EXECUTABLE_ENV: ''}):
+                self.assertEqual(browser_executable(browser), Path(__file__))
+                os.environ[BROWSER_EXECUTABLE_ENV] = str(binary)
+                with self.assertRaisesRegex(ValueError, 'Chromium'):
+                    browser_executable(browser)
+                binary.touch()
+                self.assertEqual(browser_executable(browser), binary)
