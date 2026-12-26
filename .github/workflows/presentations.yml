@@ -38,6 +38,8 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Record start time
+        run: echo "BUILD_STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -85,6 +87,9 @@ jobs:
         env:
           IMAGE: ${{ steps.environment.outputs.image }}
         run: docker push "$IMAGE"
+
+      - name: Record environment time
+        run: echo "ENV_SECONDS=$(($(date +%s) - BUILD_STARTED))" >> "$GITHUB_ENV"
 
       - name: Restore build cache
         id: cache
@@ -143,6 +148,8 @@ jobs:
         run: |
           {
             echo '## Сборка сайта'
+            echo "Подготовка окружения: ${ENV_SECONDS:-—} с"
+            echo "Всего до отчёта: $(($(date +%s) - BUILD_STARTED)) с"
             echo "Окружение: Python 3.14, Node.js 24 LTS; ${ENV_HASH}"
             echo "Готовый образ: ${IMAGE_HIT:-false}; восстановлен кэш: ${CACHE_KEY:-нет}"
             if test -f .cache/ci-summary.md; then cat .cache/ci-summary.md; fi
