@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PDF_RENDER_TESTS=1
-export PRESS_RENDER_TESTS=1
 npm --prefix utils/site ci
-python3 -m unittest discover -s utils/scripts/tests
+# Отдельный workflow проверяет печатный пакет.
+tests=()
+for file in utils/scripts/tests/test_*.py; do
+  [[ "$file" == */test_handbook_press.py ]] || tests+=("$file")
+done
+python3 -m unittest "${tests[@]}"
 mkdir -p output/release
 python3 utils/scripts/build-handbook-pdf.py handbooks/ml --book-only \
   --output output/release/beloai-ml-handbook.pdf --site-url https://materials.beloai.by/
@@ -30,6 +34,3 @@ for name in release.PDF_ASSETS:
 (folder / 'SHA256SUMS').write_text(''.join(checksums))
 release.verify_assets(folder)
 PY
-
-# Separate production artifact; the public release still contains the two reader PDFs.
-python3 utils/scripts/build-handbook-pdf.py handbooks/ml --book-only --profile belarus-textbook --press-ready
