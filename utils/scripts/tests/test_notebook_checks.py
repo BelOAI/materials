@@ -42,3 +42,29 @@ class NotebookChecksTests(unittest.TestCase):
             self.assertIn('timed out', error.lower())
             # Исходники не содержат результатов выполнения.
             self.assertEqual(json.loads(paths[0].read_text())['cells'][0]['outputs'], [])
+
+
+class NotebookStageTests(unittest.TestCase):
+    def test_chapter_archive_and_downloaded_notebook(self):
+        import runpy
+        import zipfile
+        stage = runpy.run_path(str(Path(__file__).parents[1] / 'check-handbook-notebooks.py'))['stage']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            chapter = root / 'handbooks/book/topic'
+            lesson = chapter / 'part'
+            lesson.mkdir(parents=True)
+            catalog = {
+                '_lessons': {'book/topic/part': dict(id='book/topic/part', _folder=root / 'src', status='draft',
+                                                      resources=[dict(path='example.ipynb')])},
+                '_chapters': {'book/topic': dict(id='book/topic', resources=[dict(path='input.zip')])},
+            }
+            (lesson / 'example.ipynb').write_text('{}')
+            with zipfile.ZipFile(chapter / 'input.zip', 'w') as archive:
+                archive.writestr('data/points.csv', 'x\n2\n')
+            notebook, = stage(catalog, root / 'ready', root.resolve(), root)
+            self.assertEqual((notebook.parent / 'data/points.csv').read_text(), 'x\n2\n')
+            with zipfile.ZipFile(chapter / 'input.zip', 'w') as archive:
+                archive.writestr('../outside', 'bad')
+            with self.assertRaisesRegex(ValueError, 'архиве'):
+                stage(catalog, root / 'other', root.resolve(), root)
