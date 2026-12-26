@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 # All releases are serialized so Latest and the moving preview tag cannot race.
 concurrency:

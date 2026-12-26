@@ -12,6 +12,7 @@ on:
       - 'utils/scripts/**'
       - 'utils/site/**'
       - '.github/workflows/**'
+      - '.github/actions/**'
       - 'build/**'
       - '.github/ci/**'
       - '.dockerignore'
@@ -25,6 +26,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
@@ -34,9 +36,8 @@ jobs:
   build:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+    outputs:
+      cached: ${{ steps.environment.outputs.found }}
     steps:
       - name: Record start time
         run: echo "BUILD_STARTED=$(date +%s)" >> "$GITHUB_ENV"
@@ -44,49 +45,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Identify environment
+      - uses: ./.github/actions/ci-image
         id: environment
-        env:
-          ENV_HASH: ${{ hashFiles('utils/pdf/requirements.txt', '.github/ci/**', 'handbooks/ml/00-intro/01-environment/requirements.txt') }}
-        run: |
-          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/ci:${ENV_HASH}" >> "$GITHUB_OUTPUT"
-          echo "hash=${ENV_HASH}" >> "$GITHUB_OUTPUT"
-
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Login to GHCR
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pull existing environment
-        id: image
-        env:
-          IMAGE: ${{ steps.environment.outputs.image }}
-        run: |
-          if docker pull "$IMAGE"; then
-            echo 'found=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build environment
-        if: steps.image.outputs.found != 'true'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: .github/ci/Dockerfile
-          load: true
-          tags: ${{ steps.environment.outputs.image }}
-          cache-from: type=gha,scope=ci-image
-          cache-to: type=gha,scope=ci-image,mode=max
-
-      - name: Publish environment
-        if: steps.image.outputs.found != 'true' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-        env:
-          IMAGE: ${{ steps.environment.outputs.image }}
-        run: docker push "$IMAGE"
 
       - name: Record environment time
         run: echo "ENV_SECONDS=$(($(date +%s) - BUILD_STARTED))" >> "$GITHUB_ENV"
@@ -143,7 +103,7 @@ jobs:
         if: always()
         env:
           ENV_HASH: ${{ steps.environment.outputs.hash }}
-          IMAGE_HIT: ${{ steps.image.outputs.found }}
+          IMAGE_HIT: ${{ steps.environment.outputs.found }}
           CACHE_KEY: ${{ steps.cache.outputs.cache-matched-key }}
         run: |
           {
@@ -155,3 +115,24 @@ jobs:
             if test -f .cache/ci-summary.md; then cat .cache/ci-summary.md; fi
             echo "[Артефакт и логи](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  publish-image:
+    needs: build
+    if: >-
+      github.event_name != 'pull_request' && needs.build.outputs.cached != 'true' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/ci-image
+        id: environment
+      - name: Publish environment
+        if: steps.environment.outputs.found != 'true'
+        env:
+          IMAGE: ${{ steps.environment.outputs.image }}
+        run: docker push "$IMAGE"

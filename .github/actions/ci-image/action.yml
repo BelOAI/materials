@@ -1,0 +1,50 @@
+name: CI image
+description: Reuse a pinned image or build from the checkout
+outputs:
+  found:
+    description: Registry hit
+    value: ${{ steps.image.outputs.found }}
+  image:
+    description: Local build image
+    value: ${{ steps.environment.outputs.image }}
+  hash:
+    description: Build environment key
+    value: ${{ steps.environment.outputs.hash }}
+runs:
+  using: composite
+  steps:
+    - name: Identify environment
+      id: environment
+      env:
+        ENV_HASH: ${{ hashFiles('utils/pdf/requirements.txt', '.github/ci/**', 'handbooks/ml/00-intro/01-environment/requirements.txt') }}
+      shell: bash
+      run: |
+        echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/ci:${ENV_HASH}" >> "$GITHUB_OUTPUT"
+        echo "hash=${ENV_HASH}" >> "$GITHUB_OUTPUT"
+    - name: Login to GHCR
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+      uses: docker/login-action@v3
+      continue-on-error: true
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    - name: Pull existing environment
+      id: image
+      env:
+        IMAGE: ${{ steps.environment.outputs.image }}
+      shell: bash
+      run: |
+        if docker pull "$IMAGE"; then echo 'found=true' >> "$GITHUB_OUTPUT"; fi
+    - uses: docker/setup-buildx-action@v3
+      if: steps.image.outputs.found != 'true'
+    - name: Build environment
+      if: steps.image.outputs.found != 'true'
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: .github/ci/Dockerfile
+        load: true
+        tags: ${{ steps.environment.outputs.image }}
+        cache-from: type=gha,scope=ci-image
+        cache-to: type=gha,scope=ci-image,mode=max

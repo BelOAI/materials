@@ -118,7 +118,9 @@ def source_links(html, item, items, source):
             target = quote(posixpath.relpath(resources[candidate], item['id']), safe='/')
         else:
             return match[0]
-        return match[1] + '=' + match[2] + escape(urlunsplit(('', '', target, url.query, url.fragment)), quote=True) + match[2]
+        href = escape(urlunsplit(('', '', target, url.query, url.fragment)), quote=True)
+        download = ' download' if match[1] == 'href' and target.endswith('.ipynb') else ''
+        return match[1] + '=' + match[2] + href + match[2] + download
     return re.sub(r"\b(href|src)=([\"'])(.*?)\2", replace, html)
 
 
