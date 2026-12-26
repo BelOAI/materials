@@ -24,6 +24,13 @@ def browser_executable(playwright):
     return executable
 
 
+def launch_chromium(playwright):
+    """Для рендеринга и проверок используем тот же браузер, что и в ключе кэша."""
+    if os.environ.get(BROWSER_EXECUTABLE_ENV):
+        return playwright.chromium.launch(executable_path=str(browser_executable(playwright)), headless=True)
+    return playwright.chromium.launch(channel='chromium', headless=True)
+
+
 def renderer_identity():
     """Версия движка для кэша без запуска самого браузера."""
     try:
@@ -53,10 +60,7 @@ def render_svg(source: Path, destination: Path, *, vector_patterns=False):
             '</style></head><body>' + fragment + '</body></html>')
     try:
         with sync_playwright() as playwright:
-            # Именно этот бинарник учитывается в renderer_identity, без отдельного headless shell.
-            override = os.environ.get(BROWSER_EXECUTABLE_ENV)
-            browser = (playwright.chromium.launch(executable_path=str(browser_executable(playwright)), headless=True)
-                       if override else playwright.chromium.launch(channel='chromium', headless=True))
+            browser = launch_chromium(playwright)
             try:
                 context = browser.new_context(java_script_enabled=False)
                 context.route('**/*', lambda route: route.abort())

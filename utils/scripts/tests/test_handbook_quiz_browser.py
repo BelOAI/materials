@@ -13,6 +13,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from handbook_blocks import parse
+from handbook_svg import launch_chromium
 from repo_paths import REPO_ROOT
 
 
@@ -80,7 +81,7 @@ class HandbookQuizBrowserTests(unittest.TestCase):
         cls.url = f'http://127.0.0.1:{cls.server.server_port}/'
         cls.playwright = sync_playwright().start()
         cls.addClassCleanup(cls.playwright.stop)
-        cls.browser = cls.playwright.chromium.launch(channel='chromium', headless=True)
+        cls.browser = launch_chromium(cls.playwright)
         cls.addClassCleanup(cls.browser.close)
 
     def test_attempts_summary_retry_restart_and_independent_groups_in_both_themes(self):
