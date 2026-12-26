@@ -1,7 +1,7 @@
 slug: detection-segmentation
 title: Как сеть предсказывает рамки и маски
-description: Сравниваем обучение детектора, маску экземпляра и пиксельную карту U-Net.
-status: draft
+description: Выясним, как разметить снимок для обнаружения и сегментации объектов. Сравним предсказанные рамки и маски с разметкой.
+status: reviewed
 build: true
 sync_notebook: false
 date: '2026-11-09'

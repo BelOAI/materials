@@ -1,7 +1,7 @@
 slug: representations-distillation
 title: Представления и дистилляция
-description: Исследуем сходство эмбеддингов и показываем, как малая модель учится на распределении ответов большой.
-status: draft
+description: Сравним векторы изображений и разберём, как по ответам большой модели обучить меньшую.
+status: reviewed
 build: true
 sync_notebook: false
 date: '2026-11-10'

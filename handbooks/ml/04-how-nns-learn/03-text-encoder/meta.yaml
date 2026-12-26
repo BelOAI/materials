@@ -1,7 +1,7 @@
 slug: text-encoder
 title: Как текстовый энкодер строит контекст
-description: Разбираем токены, двустороннее внимание BERT и обучение восстановлению скрытого слова.
-status: draft
+description: Разберём, как BERT использует контекст с обеих сторон от пропуска, чтобы восстановить скрытый токен.
+status: reviewed
 build: true
 sync_notebook: false
 date: '2026-11-09'
