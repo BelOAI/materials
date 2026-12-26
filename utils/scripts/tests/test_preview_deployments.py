@@ -22,8 +22,8 @@ deploy = load('preview-deployments')
 
 class SelectionTests(unittest.TestCase):
     def select(self, *, open=True, branch=True, fork=False, expired=False, associated=True):
-        pr = {'number': 7, 'head': {'ref': 'topic/a', 'repo': {'full_name': 'fork/repo' if fork else 'org/repo'}},
-              'base': {'ref': 'dev'}}
+        pr = {'number': 7, 'head': {'sha': 'sha', 'ref': 'topic/a', 'repo': {'full_name': 'fork/repo' if fork else 'org/repo'}},
+              'base': {'sha': 'base', 'ref': 'dev'}}
         run = {'id': 9, 'event': 'pull_request', 'head_sha': 'sha', 'head_branch': 'topic/a',
                'head_repository': {'full_name': 'org/repo'}, 'pull_requests': [] if associated else [{'number': 8}]}
         def responses(path, key):

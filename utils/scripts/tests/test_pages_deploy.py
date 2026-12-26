@@ -65,7 +65,7 @@ class PagesDeployTests(unittest.TestCase):
         site = archive({'index.html': html, 'materials.json': '{}'})
         pr_site = archive({'index.html': html, 'materials.json': '{}', 'build-source.json':
                            json.dumps({'head_sha': 'head', 'merge_sha': 'merge', 'run_id': 7, 'pr': 7})})
-        run = {'id': 7, 'head_sha': 'head', 'head_branch': 'topic', 'html_url': 'https://example.org/run'}
+        run = {'id': 7, 'head_sha': 'head', 'live_head': 'head', 'live_base': 'base', 'head_branch': 'topic', 'html_url': 'https://example.org/run'}
         def download(path, binary=False):
             if '/commits/merge' in path:
                 return {'parents': [{'sha': 'base'}, {'sha': 'head'}]}
@@ -81,6 +81,12 @@ class PagesDeployTests(unittest.TestCase):
             info = json.loads((root / 'build-info.json').read_text())
             self.assertEqual(info['pr-7']['merge_sha'], 'merge')
             self.assertEqual(info['pr-7']['root'], 'test/pr-7/')
+            self.assertFalse(info['pr-7']['stale'])
+            for field in ('live_head', 'live_base'):
+                with patch.object(pages, 'preview_artifacts', return_value={'pr-7': ({**run, field: 'changed'}, {'id': 7})}):
+                    pages.main()
+                self.assertTrue(json.loads((root / 'build-info.json').read_text())['pr-7']['stale'])
+                self.assertIn('устаревшая сборка', (root / 'test/pr-7/index.html').read_text())
             # Closing the PR or deleting its branch removes the complete subtree.
             pages.main()
             self.assertFalse((root / 'test/pr-7').exists())

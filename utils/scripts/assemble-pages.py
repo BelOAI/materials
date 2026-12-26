@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Объединение main, dev и активных PR без исполнения кода артефактов."""
+from datetime import datetime, timedelta, timezone
 import io
 from html import escape
 from html.parser import HTMLParser
@@ -55,6 +56,9 @@ def latest_artifact(repo, branch):
     artifact = next((a for a in artifacts if a['name'] == expected and not a['expired']), None)
     if artifact is None:
         raise ValueError(f'Артефакт {branch} отсутствует или истёк. Запустите Presentations для {branch} вручную.')
+    expiry = artifact.get('expires_at')
+    if expiry and datetime.fromisoformat(expiry) < datetime.now(timezone.utc) + timedelta(days=14):
+        print(f'::warning::Артефакт {branch} истекает {expiry}. Запустите Presentations для {branch}.')
     return run, artifact
 
 
@@ -91,24 +95,25 @@ def preview_artifacts(repo):
              and pr['base']['ref'] in {'main', 'dev'}]
     if not pulls:
         return {}
-    runs = list(pages(f'repos/{repo}/actions/workflows/presentations.yml/runs?event=pull_request&status=success', 'workflow_runs'))
+    runs = pages(f'repos/{repo}/actions/workflows/presentations.yml/runs?event=pull_request&status=success', 'workflow_runs')
+    pending = {pr['number']: pr for pr in pulls}
     selected = {}
-    for pr in pulls:
-        number = pr['number']
-        for run in runs:
-            if run['head_repository']['full_name'] != repo or run['head_branch'] != pr['head']['ref']:
+    for run in runs:
+        if (run.get('head_repository') or {}).get('full_name') != repo:
+            continue
+        for number, pr in list(pending.items()):
+            if run['head_branch'] != pr['head']['ref']:
                 continue
-            # GitHub may return an empty pull_requests array (also after force
-            # pushes). The PR-specific artifact name and provenance still bind
-            # that successful run to this PR and its internal source branch.
             if run.get('pull_requests') and not any(p['number'] == number for p in run['pull_requests']):
                 continue
             expected = f'site-pr-{number}-{run["head_sha"]}'
             artifact = next((a for a in pages(f'repos/{repo}/actions/runs/{run["id"]}/artifacts', 'artifacts')
                              if a['name'] == expected and not a['expired']), None)
             if artifact:
-                selected[f'pr-{number}'] = (run, artifact)
-                break
+                selected[f'pr-{number}'] = (dict(run, live_head=pr['head']['sha'], live_base=pr['base']['sha']), artifact)
+                del pending[number]
+        if not pending:
+            break
     return selected
 
 
@@ -189,9 +194,13 @@ def main():
                 merge = api(f'repos/{repo}/commits/{provenance["merge_sha"]}')
                 if run['head_sha'] not in [p['sha'] for p in merge['parents']]:
                     raise ValueError('Merge commit не содержит исходный commit PR')
-                metadata[branch].update(pr=int(branch[3:]), merge_sha=provenance['merge_sha'])
+                parents = [p['sha'] for p in merge['parents']]
+                stale = parents != [run['live_base'], run['live_head']] or run['head_sha'] != run['live_head']
+                metadata[branch].update(pr=int(branch[3:]), merge_sha=provenance['merge_sha'],
+                                        stale=stale, live_head=run['live_head'], live_base=run['live_base'])
             if branch != 'main':
-                mark_preview(destination, branch)
+                notice = f" · устаревшая сборка {run['head_sha'][:8]}" if metadata[branch].get('stale') else ''
+                mark_preview(destination, branch + notice)
         (root / 'build-info.json').write_text(json.dumps(metadata, indent=2) + '\n')
         validate_site(root, environment_roots=[item['root'] for item in metadata.values()])
         if output.exists():
