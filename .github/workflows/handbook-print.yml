@@ -1,0 +1,46 @@
+name: Handbook print
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: handbook-print-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  press:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/handbook-environment
+        id: environment
+      - name: Check and export print master
+        env:
+          IMAGE: ${{ steps.environment.outputs.image }}
+          BUILD_ENV_ID: ${{ steps.environment.outputs.hash }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e BUILD_ENV_ID -e NOTEBOOK_TEST_WORKERS=2 \
+            -v "$PWD:/work" "$IMAGE" bash utils/scripts/ci-handbook-press.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: handbook-press-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/press/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: preflight-errors-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/press-failures/*.json
+          if-no-files-found: ignore
+          retention-days: 14
