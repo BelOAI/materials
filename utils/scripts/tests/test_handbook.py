@@ -374,6 +374,17 @@ resources:
         self.assertIn('<h1>Setup</h1>', unnumbered)
         self.assertNotIn('0.1.', unnumbered)
 
+    def test_only_local_notebook_downloads(self):
+        from handbook_site import source_links
+        folder = self.paragraph()
+        item = dict(id='sample', _folder=folder, _content=folder / 'content.md',
+                    resources=[dict(path='notebook.ipynb')])
+        anchors = ('<a href="notebook.ipynb?x=1">Файл</a>'
+                   '<a href="https://example.org/file.ipynb">Сайт</a>'
+                   '<a href="notebook.html">Просмотр</a>')
+        result = source_links(anchors, item, [item], self.root)
+        self.assertEqual(result, anchors.replace('x=1">', 'x=1" download>'))
+
     def test_notebook_preview_rewrites_source_routes(self):
         self.paragraph()
         def export(path, **kwargs):
