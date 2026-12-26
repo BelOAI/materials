@@ -1,0 +1,56 @@
+name: Handbook environment
+description: Verify the release revision and prepare the PDF toolchain
+outputs:
+  sha:
+    description: Validated source revision
+    value: ${{ steps.source.outputs.sha }}
+  image:
+    description: Local build image
+    value: ${{ steps.environment.outputs.image }}
+  hash:
+    description: Build environment key
+    value: ${{ steps.environment.outputs.hash }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.14'
+    - name: Validate source
+      id: source
+      env:
+        RELEASE_REF: ${{ github.ref }}
+      shell: bash
+      run: python3 utils/scripts/handbook-release.py validate
+    - name: Identify environment
+      id: environment
+      env:
+        ENV_HASH: ${{ hashFiles('utils/pdf/requirements.txt', '.github/ci/**', 'handbooks/ml/00-intro/01-environment/requirements.txt') }}
+      shell: bash
+      run: |
+        echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/ci:${ENV_HASH}" >> "$GITHUB_OUTPUT"
+        echo "hash=${ENV_HASH}" >> "$GITHUB_OUTPUT"
+    - uses: docker/setup-buildx-action@v3
+    - name: Pull existing environment
+      id: image
+      env:
+        IMAGE: ${{ steps.environment.outputs.image }}
+      shell: bash
+      run: |
+        if docker pull "$IMAGE"; then echo 'found=true' >> "$GITHUB_OUTPUT"; fi
+    - name: Build environment
+      if: steps.image.outputs.found != 'true'
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        file: .github/ci/Dockerfile
+        load: true
+        tags: ${{ steps.environment.outputs.image }}
+        cache-from: type=gha,scope=ci-image
+        cache-to: type=gha,scope=ci-image,mode=max
+    - uses: actions/cache@v4
+      with:
+        path: .cache/build
+        key: handbook-pdf-${{ runner.os }}-${{ steps.environment.outputs.hash }}-${{ github.job }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          handbook-pdf-${{ runner.os }}-${{ steps.environment.outputs.hash }}-
