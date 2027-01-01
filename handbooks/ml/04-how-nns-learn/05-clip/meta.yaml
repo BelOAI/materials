@@ -1,12 +1,13 @@
 slug: clip
 title: Как CLIP связывает изображения и текст
-description: Составим матрицу сходства изображений и подписей. Разберём, как по ней вычисляют ошибку при обучении CLIP.
+description: Вычислим потери CLIP при поиске в двух направлениях. Проверим, как перестановка подписей в альбоме влияет на обучение.
 status: reviewed
 build: true
 sync_notebook: false
 date: '2026-11-09'
 authors:
   - name: Алексей Толстиков
+  - name: Павел Косило
 resources:
   - path: notebook.ipynb
     label: Практика и эксперименты (.ipynb)

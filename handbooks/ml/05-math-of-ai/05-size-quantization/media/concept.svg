@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="246" viewBox="0 0 560 246" role="img" aria-labelledby="title desc">
-  <title id="title">Сколько памяти нужно модели</title>
-  <desc id="desc">Семь миллиардов 16-битных весов занимают 14 ГБ. Для вычислений нужны дополнительные данные, а при обучении с Adam нужны также градиенты и состояние оптимизатора.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="265" viewBox="0 0 560 265" role="img" aria-labelledby="title desc">
+  <title id="title">Кэш для короткого и длинного текста</title>
+  <desc id="desc">После загрузки весов осталось 2 ГБ. Кэш на 1024 токена занимает около 0,54 ГБ, на 4096 токенов — около 2,15 ГБ. Шкала начинается с 14 ГБ.</desc>
   <style id="handbook-style">
 :root { color-scheme:light dark; --figure-scale:1; --ink:#1b2430; --muted:#55657a; --axis:#7a8a9c; --grid:#d5dee8; --edge:#c9d4e0; --blue:#2459c2; --blue-bg:#e8f0ff; --purple:#7238c4; --purple-bg:#f2eaff; --orange:#b05300; --orange-bg:#fff2e3; --green:#188038; --green-bg:#e6f4ea; --red:#c53929; --red-bg:#fce8e6; --yellow:#8a5a00; --yellow-bg:#fef4ce; --paper:#ffffff; --panel:none; }
 @media (prefers-color-scheme:dark) { :root { --ink:#e3e8ee; --muted:#aab6c4; --axis:#8796a7; --grid:#3d4855; --edge:#46525f; --blue:#8cbcff; --blue-bg:#1e2c42; --purple:#c7a9ff; --purple-bg:#2d2442; --orange:#ffbd6b; --orange-bg:#3a2b1a; --green:#81c995; --green-bg:#1c3326; --red:#ff9a8a; --red-bg:#3a2227; --yellow:#fdd663; --yellow-bg:#382f18; --paper:#212529; --panel:none; } }
@@ -27,21 +27,23 @@ text, tspan { font-family:'PT Sans','DejaVu Sans',Arial,sans-serif; }
       <path d="M0 0L8 4L0 8Z" fill="var(--axis)" />
     </marker>
   </defs>
-  <text x="280" y="36" text-anchor="middle" class="heading">Сколько памяти нужно модели</text>
-  <rect x="14" y="68" width="166" height="118" rx="12" fill="var(--blue-bg)" stroke="var(--edge)" />
-  <text x="97" y="102" text-anchor="middle" class="heading">Веса</text>
-  <text x="97" y="135" text-anchor="middle" class="s">7 млрд × 2 байта</text>
-  <text x="97" y="165" text-anchor="middle" class="s m">14 ГБ</text>
-  <rect x="197" y="68" width="166" height="118" rx="12" fill="var(--purple-bg)" stroke="var(--edge)" />
-  <text x="280" y="102" text-anchor="middle" class="heading">Запуск</text>
-  <text x="280" y="135" text-anchor="middle" class="s">+ активации</text>
-  <text x="280" y="165" text-anchor="middle" class="s m">+ рабочие буферы</text>
-  <rect x="380" y="68" width="166" height="118" rx="12" fill="var(--orange-bg)" stroke="var(--edge)" />
-  <text x="463" y="102" text-anchor="middle" class="heading">Обучение</text>
-  <text x="463" y="135" text-anchor="middle" class="s">+ градиенты</text>
-  <text x="463" y="165" text-anchor="middle" class="s m">+ состояние Adam</text>
-  <path d="M180 127H194" class="flow" />
-  <path d="M363 127H377" class="flow" />
-  <rect x="14" y="203" width="532" height="30" rx="8" fill="var(--green-bg)" />
-  <text x="280" y="224" text-anchor="middle" class="s">По 4 бита на вес — 3,5 ГБ без служебных данных</text>
+  <text x="280" y="26" text-anchor="middle" class="b">После загрузки 14 ГБ весов</text>
+  <path class="grid" d="M241 58V206 M321 58V206 M401 58V206" />
+  <path class="axis" d="M161 58V206H542 M241 202V212 M321 202V212 M401 202V212 M481 202V212" />
+  <text x="147" y="94" text-anchor="end">1024 токена</text>
+  <text x="147" y="167" text-anchor="end">4096 токенов</text>
+  <path d="M161 77h85.9v21H161Z M161 150h320v21H161Z" class="blue" />
+  <path d="M481 150h23.6v21H481Z" class="orange" />
+  <path d="M481 63V202" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="2" />
+  <text x="481" y="55" text-anchor="middle" class="b">Предел</text>
+  <text x="255" y="94">14,54 ГБ</text>
+  <text x="463" y="139" text-anchor="end">16,15 ГБ</text>
+  <g text-anchor="middle">
+    <text x="161" y="232">14</text>
+    <text x="241" y="232">14,5</text>
+    <text x="321" y="232">15</text>
+    <text x="401" y="232">15,5</text>
+    <text x="481" y="232">16</text>
+    <text x="280" y="260" class="s">Веса и кэш, ГБ</text>
+  </g>
 </svg>

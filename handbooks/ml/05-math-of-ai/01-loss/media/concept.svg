@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="246" viewBox="0 0 560 246" role="img" aria-labelledby="title desc">
-  <title id="title">Выбор функции потерь</title>
-  <desc id="desc">Для прогноза времени сравниваем MAE и MSE. При классификации учитываем вероятность верного класса, а при поиске по описанию сравниваем оценки пар.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="277" viewBox="0 0 560 277" role="img" aria-labelledby="title desc">
+  <title id="title">Кто ждёт окончания печати</title>
+  <desc id="desc">Слева от нуля показано ожидание участника, справа — простой принтера. В сумме каждая модель теряет 12 минут.</desc>
   <style id="handbook-style">
 :root { color-scheme:light dark; --figure-scale:1; --ink:#1b2430; --muted:#55657a; --axis:#7a8a9c; --grid:#d5dee8; --edge:#c9d4e0; --blue:#2459c2; --blue-bg:#e8f0ff; --purple:#7238c4; --purple-bg:#f2eaff; --orange:#b05300; --orange-bg:#fff2e3; --green:#188038; --green-bg:#e6f4ea; --red:#c53929; --red-bg:#fce8e6; --yellow:#8a5a00; --yellow-bg:#fef4ce; --paper:#ffffff; --panel:none; }
 @media (prefers-color-scheme:dark) { :root { --ink:#e3e8ee; --muted:#aab6c4; --axis:#8796a7; --grid:#3d4855; --edge:#46525f; --blue:#8cbcff; --blue-bg:#1e2c42; --purple:#c7a9ff; --purple-bg:#2d2442; --orange:#ffbd6b; --orange-bg:#3a2b1a; --green:#81c995; --green-bg:#1c3326; --red:#ff9a8a; --red-bg:#3a2227; --yellow:#fdd663; --yellow-bg:#382f18; --paper:#212529; --panel:none; } }
@@ -27,19 +27,36 @@ text, tspan { font-family:'PT Sans','DejaVu Sans',Arial,sans-serif; }
       <path d="M0 0L8 4L0 8Z" fill="var(--axis)" />
     </marker>
   </defs>
-  <text x="280" y="36" text-anchor="middle" class="heading">Выбор функции потерь</text>
-  <rect x="14" y="68" width="166" height="118" rx="12" fill="var(--blue-bg)" stroke="var(--edge)" />
-  <text x="97" y="102" text-anchor="middle" class="heading">Время печати</text>
-  <text x="97" y="135" text-anchor="middle" class="s">MAE / MSE</text>
-  <text x="97" y="165" text-anchor="middle" class="s m">ошибка прогноза</text>
-  <rect x="197" y="68" width="166" height="118" rx="12" fill="var(--purple-bg)" stroke="var(--edge)" />
-  <text x="280" y="102" text-anchor="middle" class="heading">Класс снимка</text>
-  <text x="280" y="135" text-anchor="middle" class="s">кросс-энтропия</text>
-  <text x="280" y="165" text-anchor="middle" class="s m">вероятность класса</text>
-  <rect x="380" y="68" width="166" height="118" rx="12" fill="var(--orange-bg)" stroke="var(--edge)" />
-  <text x="463" y="102" text-anchor="middle" class="heading">Поиск</text>
-  <text x="463" y="135" text-anchor="middle" class="s">контрастивная</text>
-  <text x="463" y="165" text-anchor="middle" class="s m">функция потерь</text>
-  <rect x="14" y="203" width="532" height="30" rx="8" fill="var(--green-bg)" />
-  <text x="280" y="224" text-anchor="middle" class="s">Качество проверяют на новых данных</text>
+  <g text-anchor="middle" class="b">
+    <text x="158" y="26">Ждёт ученик</text>
+    <text x="393" y="26">Простаивает принтер</text>
+  </g>
+  <path class="grid" d="M136 39V241 M188 39V241 M292 39V241 M344 39V241 M396 39V241 M448 39V241 M500 39V241 M14 106H544 M14 173H544" />
+  <path class="axis" d="M240 36V243 M128 241H513" />
+  <g text-anchor="middle">
+    <text x="53" y="81">Заказ 1</text>
+    <text x="53" y="148">Заказ 2</text>
+    <text x="53" y="215">Заказ 3</text>
+    <text x="136" y="266">−4</text>
+    <text x="188" y="266">−2</text>
+    <text x="240" y="266">0</text>
+    <text x="292" y="266">2</text>
+    <text x="344" y="266">4</text>
+    <text x="396" y="266">6</text>
+    <text x="448" y="266">8</text>
+    <text x="500" y="266">10</text>
+  </g>
+  <g class="blue b">
+    <path d="M188 50h52v16h-52Z M240 184h260v16H240Z" />
+    <circle cx="240" cy="125" r="6" />
+    <text x="180" y="65" text-anchor="end">A</text>
+    <text x="255" y="132">A (0)</text>
+    <text x="508" y="199">A</text>
+  </g>
+  <g class="purple b">
+    <path d="M136 78h104v16H136Z M240 145h104v16H240Z M240 212h104v16H240Z" />
+    <text x="128" y="93" text-anchor="end">B</text>
+    <text x="352" y="160">B</text>
+    <text x="352" y="227">B</text>
+  </g>
 </svg>
