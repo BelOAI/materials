@@ -1,0 +1,29 @@
+slug: object-detection
+title: Находим объекты на изображении
+description: На снимке одна ложка. Разберём, почему детектор обвёл её несколько раз, и проверим, как меняются число рамок и площадь маски при разных порогах.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-08'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+topics:
+  - Рамки и координаты
+  - Оценка и порог
+  - Мера пересечения рамок (IoU)
+  - Маски экземпляров
+learning_outcomes:
+  - Запускать готовый детектор и читать классы, рамки и оценки.
+  - Объяснять влияние порога на пропуски и лишние обнаружения.
+  - Отличать рамку от маски и проверять результат на исходном снимке.
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: TorchVision — Object Detection Finetuning Tutorial
+    url: https://docs.pytorch.org/tutorials/intermediate/torchvision_tutorial.html
+  - label: TorchVision — Faster R-CNN ResNet-50 FPN V2
+    url: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.detection.fasterrcnn_resnet50_fpn_v2.html
+  - label: TorchVision — Mask R-CNN ResNet-50 FPN V2
+    url: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn_v2.html

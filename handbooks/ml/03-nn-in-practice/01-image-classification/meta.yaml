@@ -1,0 +1,27 @@
+slug: image-classification
+title: Распознаём изображения готовой моделью
+description: По снимку чашки кофе проверим, как меняются три первых ответа ResNet-18 при обрезке кадра. Разберём ошибку на фотографии ракеты.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-08'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+topics:
+  - Инференс и классы готовой модели
+  - Логиты и softmax
+  - Подготовка изображения и выбор трёх классов
+  - Проверка ошибок на своих снимках
+learning_outcomes:
+  - Запускать готовый классификатор на изображении и находить три класса с наибольшими оценками.
+  - Объяснять ограничения списка классов и оценок softmax.
+  - Сравнивать ответы на нескольких снимках при неизменных весах.
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: Hugging Face — Image classification
+    url: https://huggingface.co/docs/transformers/tasks/image_classification
+  - label: Microsoft — ResNet-18 model card
+    url: https://huggingface.co/microsoft/resnet-18

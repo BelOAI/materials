@@ -15,11 +15,6 @@ learning_outcomes:
   - Объяснять, зачем нейрону нелинейная функция активации.
   - Выполнять прямой проход сети 2–2–1 вручную и в Python.
   - Проверять формы входа, весов, скрытого слоя и выхода.
-resources:
-  - path: media/xor-points.svg
-    label: Точки XOR (.svg)
-  - path: media/network.svg
-    label: Схема сети (.svg)
 references:
   - label: PyTorch — Build the Neural Network
     url: https://pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html

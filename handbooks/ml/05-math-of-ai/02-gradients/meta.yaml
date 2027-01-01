@@ -1,0 +1,16 @@
+slug: gradients
+title: Как ошибка меняет веса сети
+description: По приращению веса проследим, как меняется потеря. Вычислим градиент нейрона и выясним, почему шаг в верном направлении иногда увеличивает ошибку.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-10'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: PyTorch — Automatic Differentiation with torch.autograd
+    url: https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html

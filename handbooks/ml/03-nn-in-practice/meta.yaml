@@ -1,5 +1,21 @@
 slug: nn-in-practice
 title: Нейросети на практике
-description: Практическая работа с нейросетями.
-status: planned
-paragraphs: []
+description: Применим готовые модели к фотографиям и текстам. Научимся проверять их ответы и выясним, как на результат влияют исходные данные и настройки.
+status: reviewed
+build: true
+paragraphs:
+- 01-image-classification
+- 02-object-detection
+- 03-text-models
+- 04-text-generation
+- 05-image-text-search
+authors:
+- name: Алексей Толстиков
+resources:
+- path: images.zip
+  label: Изображения для практики (.zip)
+- path: requirements.txt
+  label: Список библиотек для установки (.txt)
+- path: experiment-results.json
+  label: Проверенные результаты и версии (.json)
+  hidden: true

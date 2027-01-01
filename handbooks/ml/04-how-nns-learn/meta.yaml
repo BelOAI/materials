@@ -1,5 +1,13 @@
 slug: how-nns-learn
 title: Как учатся нейросети
-description: Механизмы обучения нейросетей.
-status: planned
-paragraphs: []
+description: Выясним, чему учатся нейросети на изображениях и текстах. Сравним способы разметки данных и узнаем, как модель использует контекст.
+status: reviewed
+build: true
+paragraphs:
+  - 01-cnn-resnet
+  - 02-detection-segmentation
+  - 03-text-encoder
+  - 04-language-model
+  - 05-clip
+authors:
+  - name: Алексей Толстиков

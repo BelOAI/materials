@@ -1,0 +1,20 @@
+slug: cnn-resnet
+title: Как CNN и ResNet распознают изображения
+description: На картах признаков найдём очертания чашки и проследим, как ResNet-18 получила ответ «эспрессо». Обучим новый классификатор и проверим, какие параметры изменились.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-09'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: Microsoft — ResNet-18
+    url: https://huggingface.co/microsoft/resnet-18
+  - label: Deep Residual Learning for Image Recognition
+    url: https://arxiv.org/abs/1512.03385
+  - label: PyTorch — Transfer Learning for Computer Vision
+    url: https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html

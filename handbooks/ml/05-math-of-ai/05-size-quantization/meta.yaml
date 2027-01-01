@@ -1,0 +1,18 @@
+slug: size-quantization
+title: Размер модели, данные и квантизация
+description: Рассчитаем, почему для короткого запроса памяти хватает, а для длинного уже нет. Найдём входы, на которых после квантизации сеть выбирает другой класс.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-10'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: PyTorch — Module Utilities and Parameters
+    url: https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html
+  - label: PyTorch — Quantization
+    url: https://docs.pytorch.org/docs/stable/quantization.html

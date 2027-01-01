@@ -53,15 +53,15 @@
 \end{enumerate}
 Свойства 2 и 3 вместе называют \emph{линейностью} скалярного произведения (по первому множителю). Из свойства 4 следует, что длину можно вычислять через скалярное произведение: $\norm{\vect a}=\sqrt{\vect a\cdot\vect a}$.
 
-\textbf{Геометрический смысл.} Для векторов на плоскости и в пространстве
+\textbf{Геометрический смысл.} Для ненулевых векторов на плоскости и в пространстве
 \[
 \vect a\cdot\vect b=\norm{\vect a}\cdot\norm{\vect b}\cdot\cos\varphi,
 \]
-где $\varphi\in[0;\pi]$ --- угол между векторами. Знак скалярного произведения показывает характер угла: $\vect a\cdot\vect b>0$ --- угол острый, $\vect a\cdot\vect b<0$ --- тупой, $\vect a\cdot\vect b=0$ --- прямой.
+где $\varphi\in[0;\pi]$ --- угол между векторами. При $\varphi<\pi/2$ скалярное произведение положительно, при $\varphi>\pi/2$ отрицательно, а при $\varphi=\pi/2$ равно нулю.
 
 \textbf{Ортогональность.} Векторы называются \textbf{ортогональными} ($\vect a\perp\vect b$), если $\vect a\cdot\vect b=0$. Например, $(1,2,2)\perp(2,1,-2)$, так как $2+2-4=0$. Нулевой вектор считается ортогональным любому.
 
-\textbf{Проекция.} Число $\operatorname{pr}_{\vect a}\vect b=\dfrac{\vect a\cdot\vect b}{\norm{\vect a}}$ ($\vect a\ne\vect 0$) --- это длина «тени» вектора $\vect b$ на прямую, содержащую $\vect a$, взятая со знаком «$-$», если угол тупой. Пример: для $\vect a=(3,4)$, $\vect b=(2,1)$ получаем $\operatorname{pr}_{\vect a}\vect b=\frac{6+4}{5}=2$.
+\textbf{Проекция.} Число $\operatorname{pr}_{\vect a}\vect b=\dfrac{\vect a\cdot\vect b}{\norm{\vect a}}$ ($\vect a\ne\vect 0$) --- это длина «тени» вектора $\vect b$ на прямую, содержащую $\vect a$, взятая со знаком «$-$», если $\vect a\cdot\vect b<0$. Пример: для $\vect a=(3,4)$, $\vect b=(2,1)$ получаем $\operatorname{pr}_{\vect a}\vect b=\frac{6+4}{5}=2$.
 
 \subsection*{3. Угол между векторами}
 Для \emph{ненулевых} векторов $\vect a$ и $\vect b$ из формулы скалярного произведения получаем
@@ -122,7 +122,7 @@ a_{m1}&a_{m2}&\dots&a_{mn}
 \[
 \begin{pmatrix}1&2\\3&4\end{pmatrix}\odot\begin{pmatrix}5&6\\7&8\end{pmatrix}=\begin{pmatrix}1\cdot5&2\cdot6\\3\cdot7&4\cdot8\end{pmatrix}=\begin{pmatrix}5&12\\21&32\end{pmatrix}.
 \]
-Не путайте его с матричным произведением $AB$ из следующего пункта: результаты у них разные.
+Поэлементное произведение $A\odot B$ и матричное произведение $AB$ вычисляют по разным правилам.
 
 \needspace{16\baselineskip}
 \textbf{Частные виды матриц.}
@@ -132,7 +132,7 @@ a_{m1}&a_{m2}&\dots&a_{mn}
 \textbf{Нулевая} $O$ & все элементы равны нулю & $\begin{pmatrix}0&0&0\\0&0&0\end{pmatrix}$ \\[1.6em]
 \textbf{Квадратная} порядка $n$ & число строк равно числу столбцов, $m=n$; элементы $a_{11},a_{22},\dots,a_{nn}$ образуют \textbf{главную диагональ} (здесь $1,5,9$) & $\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}$ \\[1.9em]
 \textbf{Диагональная} & квадратная, все элементы вне главной диагонали равны нулю; обозначение $\operatorname{diag}(d_1,\dots,d_n)$ & $\begin{pmatrix}2&0&0\\0&-1&0\\0&0&3\end{pmatrix}$ \\[1.9em]
-\textbf{Единичная} $E$ (часто пишут $I$) & диагональная, на диагонали стоят единицы; для любой подходящей матрицы $AE=EA=A$ & $\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix}$ \\[1.9em]
+\textbf{Единичная} $E$ (часто пишут $I$) & диагональная, на диагонали стоят единицы; для матрицы $A$ размера $m\times n$ выполнено $AE_n=E_mA=A$ & $\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix}$ \\[1.9em]
 \textbf{Симметрическая} & квадратная, $a_{ij}=a_{ji}$ при всех $i,j$, то есть $A^T=A$ (см. п.~8) & $\begin{pmatrix}1&2&0\\2&-1&4\\0&4&3\end{pmatrix}$ \\
 \end{tabular}
 \end{center}
@@ -194,7 +194,7 @@ $c_{21}=\textcolor{blue!70!black}{3}\cdot\textcolor{orange!85!black}{5}+\textcol
 \begin{enumerate}
   \item Умножение \textbf{некоммутативно}: в общем случае $AB\ne BA$ (см. первый пример). Бывает, что $AB$ существует, а $BA$ --- нет, или что они разного размера: во втором примере $BA$ --- матрица $3\times3$.
   \item \textbf{Ассоциативность}: $(AB)C=A(BC)$; \ \textbf{дистрибутивность}: $A(B+C)=AB+AC$, \ $(A+B)C=AC+BC$.
-  \item $(\lambda A)B=A(\lambda B)=\lambda(AB)$; \ $AE=EA=A$.
+  \item $(\lambda A)B=A(\lambda B)=\lambda(AB)$; \ $AE_n=E_mA=A$ для $A$ размера $m\times n$.
 \end{enumerate}
 
 \textbf{Умножение матрицы на вектор.} Вектор $\vect x\in\mathbb R^n$ записываем столбцом ($n\times1$); тогда $A\vect x$ --- столбец из $m$ чисел, и его $i$-я координата есть скалярное произведение $i$-й строки $A$ на $\vect x$. Отображение $\vect x\mapsto A\vect x$ является \textbf{линейным преобразованием}: $A(\vect x+\vect y)=A\vect x+A\vect y$, $A(\lambda\vect x)=\lambda A\vect x$. Например, матрица $R$ ниже поворачивает векторы плоскости на $90^\circ$ против часовой стрелки:

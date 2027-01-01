@@ -1,0 +1,20 @@
+slug: detection-segmentation
+title: Как сеть предсказывает рамки и маски
+description: Разметим две соприкасающиеся чашки и сравним рамки и маски с прогнозом. Проследим, как U-Net соединяет карты разных слоёв, чтобы определить класс каждого пикселя.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-09'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: 'Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks'
+    url: https://arxiv.org/abs/1506.01497
+  - label: Mask R-CNN
+    url: https://arxiv.org/abs/1703.06870
+  - label: 'U-Net: Convolutional Networks for Biomedical Image Segmentation'
+    url: https://arxiv.org/abs/1505.04597

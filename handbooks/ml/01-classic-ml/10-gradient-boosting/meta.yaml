@@ -19,16 +19,16 @@ sync_notebook: true
 resources:
   - path: notebook.ipynb
     label: Практика и решения (.ipynb)
+  - path: data/train.csv
+    from_paragraph: features-regularization
+    label: Обучающие заказы из § 1.7 (.csv)
   - path: data/final.csv
     label: Итоговые заказы без ответов (.csv)
   - path: data/final_answers.csv
     label: Ответы для самопроверки (.csv)
-  - path: data/generate.py
-    label: Генератор итоговых заказов (.py)
-  - path: media/first-step.svg
-    label: Схема первого шага (.svg)
   - path: evaluate.py
     label: Код сравнения моделей (.py)
+    hidden: true
 references:
   - label: scikit-learn — Gradient Boosting
     url: https://scikit-learn.org/stable/modules/ensemble.html#gradient-boosting

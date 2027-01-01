@@ -1,0 +1,27 @@
+slug: text-generation
+title: Генерируем текст языковой моделью
+description: Проследим, как из начальной фразы получается рассказ. Найдём первый токен, на котором разошлись два продолжения, и проверим добавленные моделью сведения.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-08'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+topics:
+  - Следующий токен
+  - Жадный и случайный выбор токена
+  - Длина и воспроизводимость
+  - Проверка утверждений
+learning_outcomes:
+  - Запускать готовую модель продолжения текста и выделять новые токены.
+  - Сравнивать режимы генерации и находить первое расхождение по номерам токенов.
+  - Проверять фактические утверждения по независимым источникам.
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: Hugging Face — Text generation
+    url: https://huggingface.co/docs/transformers/main_classes/text_generation
+  - label: ai-forever — ruGPT-3 small model card
+    url: https://huggingface.co/ai-forever/rugpt3small_based_on_gpt2

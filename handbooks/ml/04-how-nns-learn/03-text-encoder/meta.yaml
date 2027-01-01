@@ -1,0 +1,18 @@
+slug: text-encoder
+title: Как текстовый энкодер строит контекст
+description: Сравним векторы слова «ключ» в трёх предложениях и выясним, как соседние слова помогают энкодеру восстановить пропущенный токен.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-09'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: 'BERT: Pre-training of Deep Bidirectional Transformers'
+    url: https://arxiv.org/abs/1810.04805
+  - label: 'RuBERT-tiny2 — модель и токенизатор'
+    url: https://huggingface.co/cointegrated/rubert-tiny2

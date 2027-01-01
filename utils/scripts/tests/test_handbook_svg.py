@@ -79,3 +79,32 @@ class SvgRenderingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'SVG'):
                 render_svg(svg, pdf)
             self.assertFalse(pdf.exists())
+
+
+class BrowserPathTests(unittest.TestCase):
+    def test_override_and_default(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from handbook_svg import browser_executable, BROWSER_EXECUTABLE_ENV
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / 'browser'
+            browser = SimpleNamespace(chromium=SimpleNamespace(executable_path=__file__))
+            with patch.dict(os.environ, {BROWSER_EXECUTABLE_ENV: ''}):
+                self.assertEqual(browser_executable(browser), Path(__file__))
+                os.environ[BROWSER_EXECUTABLE_ENV] = str(binary)
+                with self.assertRaisesRegex(ValueError, 'Chromium'):
+                    browser_executable(browser)
+                binary.touch()
+                self.assertEqual(browser_executable(browser), binary)
+
+    @unittest.skipUnless(os.environ.get('PDF_RENDER_TESTS') == '1', 'Нужно окружение Playwright')
+    def test_cache_tracks_selected_binary_contents(self):
+        from unittest.mock import patch
+        from handbook_svg import BROWSER_EXECUTABLE_ENV
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / 'chromium'
+            with patch.dict(os.environ, {BROWSER_EXECUTABLE_ENV: str(binary)}):
+                binary.write_bytes(b'first')
+                identity = renderer_identity()
+                binary.write_bytes(b'second')
+                self.assertNotEqual(renderer_identity(), identity)

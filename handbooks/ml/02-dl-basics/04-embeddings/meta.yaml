@@ -21,3 +21,5 @@ sync_notebook: true
 resources:
   - path: notebook.ipynb
     label: Практика и решения (.ipynb)
+  - path: data/glove-twitter.npz
+    label: Векторы слов GloVe (.npz)

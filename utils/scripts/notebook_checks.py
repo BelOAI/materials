@@ -23,7 +23,8 @@ def _execute_notebook(arguments):
     from jupyter_client import AsyncKernelManager
     from jupyter_core.utils import run_sync
 
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
         shutil.copytree(path.parent, folder, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns('__pycache__', '.cache', '_*'))
         if data:
@@ -33,7 +34,7 @@ def _execute_notebook(arguments):
         manager = AsyncKernelManager(kernel_name='python3')
         manager.kernel_spec.argv = [sys.executable, '-m', 'ipykernel_launcher', '-f', '{connection_file}']
         client = NotebookClient(document, km=manager, timeout=timeout,
-                                resources={'metadata': {'path': folder}})
+                                resources={'metadata': {'path': str(folder)}})
         try:
             client.execute(cleanup_kc=True)
             if any(o.output_type == 'error' for c in document.cells
@@ -49,7 +50,7 @@ def _execute_notebook(arguments):
 
 def check_notebooks(paths, data=None):
     workers = max(1, int(os.environ.get('NOTEBOOK_TEST_WORKERS', '1')))
-    arguments = [(str(path), str(data) if data else None) for path in sorted(paths)]
+    arguments = [(str(path), str(data) if data else None, 120) for path in sorted(paths)]
     if workers == 1:
         return list(map(execute_notebook, arguments))
     with ProcessPoolExecutor(max_workers=workers) as pool:

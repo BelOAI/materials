@@ -42,3 +42,47 @@ class NotebookChecksTests(unittest.TestCase):
             self.assertIn('timed out', error.lower())
             # Исходники не содержат результатов выполнения.
             self.assertEqual(json.loads(paths[0].read_text())['cells'][0]['outputs'], [])
+
+
+class NotebookStageTests(unittest.TestCase):
+    def test_chapter_archive_and_downloaded_notebook(self):
+        import runpy
+        import zipfile
+        stage = runpy.run_path(str(Path(__file__).parents[1] / 'check-handbook-notebooks.py'))['stage']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            chapter = root / 'handbooks/book/topic'
+            lesson = chapter / 'part'
+            lesson.mkdir(parents=True)
+            catalog = {
+                '_lessons': {'book/topic/part': dict(id='book/topic/part', _folder=root / 'src', status='draft',
+                                                      resources=[dict(path='example.ipynb'),
+                                                                 dict(path='data/table.csv', from_paragraph='previous'),
+                                                                 dict(path='helper.py', hidden=True)])},
+                '_chapters': {'book/topic': dict(id='book/topic', resources=[dict(path='input.zip')])},
+            }
+            (lesson / 'helper.py').write_text('# Fixture')
+            other = chapter / 'previous' / 'data'
+            other.mkdir(parents=True)
+            (other / 'table.csv').write_text('x\n1\n')
+            catalog['_lessons']['book/topic/previous'] = dict(
+                id='book/topic/previous', _folder=root / '01-previous', status='draft',
+                resources=[dict(path='data/table.csv'), dict(path='unused.ipynb')])
+            (lesson / 'example.ipynb').write_text(json.dumps({
+                'nbformat': 4, 'nbformat_minor': 5, 'metadata': {},
+                'cells': [dict(id='point', cell_type='code', metadata={}, outputs=[], execution_count=None,
+                               source="from pathlib import Path\nassert Path('data/table.csv').is_file()\nassert not Path('../01-previous').exists()")]}))
+            with zipfile.ZipFile(chapter / 'input.zip', 'w') as archive:
+                archive.writestr('data/points.csv', 'x\n2\n')
+            notebook, = stage(catalog, root / 'ready', (root / 'src').resolve(), root)
+            self.assertFalse((notebook.parent / 'helper.py').exists())
+            self.assertIsNone(check_notebooks([notebook])[0][1])
+            self.assertEqual((notebook.parent / 'data/table.csv').read_text(), 'x\n1\n')
+            self.assertFalse((notebook.parent.parent / '01-previous').exists())
+            (notebook.parent / 'data/table.csv').unlink()
+            self.assertIn('AssertionError', check_notebooks([notebook])[0][1])
+            self.assertEqual((notebook.parent / 'data/points.csv').read_text(), 'x\n2\n')
+            with zipfile.ZipFile(chapter / 'input.zip', 'w') as archive:
+                archive.writestr('../outside', 'bad')
+            with self.assertRaisesRegex(ValueError, 'архиве'):
+                stage(catalog, root / 'other', (root / 'src').resolve(), root)

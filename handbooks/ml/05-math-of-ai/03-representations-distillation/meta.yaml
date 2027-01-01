@@ -1,0 +1,16 @@
+slug: representations-distillation
+title: Представления и дистилляция
+description: Сравним два способа обучения по ответам большой модели. Проверим, сможет ли ученик найти снимок, который ни разу не занимал первого места.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-10'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: Distilling the Knowledge in a Neural Network
+    url: https://arxiv.org/abs/1503.02531

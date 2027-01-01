@@ -83,7 +83,7 @@ def ordered_folders(base, names):
         yield folder
 
 
-def validate_resources(folder, item, allow_missing_synced=False):
+def validate_resources(folder, item, allow_missing_synced=False, *, previous=None):
     resources = item.get('resources', [])
     if not isinstance(resources, list):
         raise ValueError(f'{folder}: неверные resources')
@@ -93,9 +93,21 @@ def validate_resources(folder, item, allow_missing_synced=False):
                 or not nonempty(resource.get('path')) or resource['path'] in seen):
             raise ValueError(f'{folder}: неверный или повторный ресурс')
         path = resource['path']
+        if not isinstance(resource.get('hidden', False), bool):
+            raise ValueError(f'{folder}: у ресурса {path} поле hidden должно быть логическим')
         if path in {'index.html', 'content.md', 'meta.yaml', 'meta.yml', 'README.md'} or any(p.startswith(('_', '.')) for p in Path(path).parts):
             raise ValueError(f'{folder}: служебный ресурс {path}')
-        if not (allow_missing_synced and item.get('sync_notebook') and path == 'notebook.ipynb' and not (folder / path).exists()):
+        if 'from_paragraph' in resource:
+            # Разрешены только уже опубликованные данные этой же главы.
+            slug = resource['from_paragraph']
+            chapter_id = item['id'].rsplit('/', 1)[0]
+            owner = (previous or {}).get(f'{chapter_id}/{slug}') if isinstance(slug, str) and SLUG.fullmatch(slug) else None
+            if (not owner or owner['status'] == 'planned' or not path.startswith('data/')
+                    or (folder / path).exists() or not any(
+                        r['path'] == path and not r.get('hidden') and 'from_paragraph' not in r
+                        for r in owner.get('resources', []))):
+                raise ValueError(f'{folder}: недоступный ресурс {path} из параграфа {slug}')
+        elif not (allow_missing_synced and item.get('sync_notebook') and path == 'notebook.ipynb' and not (folder / path).exists()):
             local_file(folder, path)
         seen.add(path)
 
@@ -240,9 +252,16 @@ def _load_sections(handbook, book, allow_missing_synced):
             item.update(id=para_id, _folder=para_folder, _number=para_number)
             if item['status'] != 'planned':
                 item['_content'] = local_file(para_folder, 'content.md')
-            validate_resources(para_folder, item, allow_missing_synced)
+            validate_resources(para_folder, item, allow_missing_synced, previous=paragraphs)
             chapter['lessons'].append(item['id'])
             paragraphs[item['id']] = item
+        if chapter['status'] != 'planned' and (folder / 'conclusion.md').is_file():
+            if identifier + '/conclusion' in chapter['lessons']:
+                raise ValueError(f'{folder}: адрес conclusion занят параграфом')
+            chapter['_closing'] = dict(id=identifier + '/conclusion', title='Заключение',
+                                       description='Итоги главы и проверка готовности к следующей теме.',
+                                       _folder=folder, _content=local_file(folder, 'conclusion.md'),
+                                       _conclusion=True)
         sections.append(chapter)
     handbook['sections'] = sections
     book['_lessons'].update(paragraphs)

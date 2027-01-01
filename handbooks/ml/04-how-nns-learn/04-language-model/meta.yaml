@@ -1,0 +1,16 @@
+slug: language-model
+title: Как языковая модель продолжает текст
+description: Проследим, как из одной фразы получаются четыре прогноза. Проверим, что декодер не видит продолжения, и измерим изменение весов после шага обучения.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-09'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: Hugging Face — Causal language modeling
+    url: https://huggingface.co/docs/transformers/tasks/language_modeling

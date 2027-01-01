@@ -24,6 +24,7 @@ resources:
     label: Практика и решения (.ipynb)
   - path: figures.py
     label: Исходник рисунков (.py)
+    hidden: true
 references:
   - label: scikit-learn — Neural network models (supervised)
     url: https://scikit-learn.org/stable/modules/neural_networks_supervised.html

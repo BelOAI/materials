@@ -1,0 +1,16 @@
+slug: loss
+title: Что задаёт функция потерь
+description: На примере расписания печати выясним, как выбор функции потерь меняет прогноз. Сравним классификаторы, которые ошибаются на одних и тех же фотографиях.
+status: reviewed
+build: true
+sync_notebook: false
+date: '2026-11-10'
+authors:
+  - name: Алексей Толстиков
+  - name: Павел Косило
+resources:
+  - path: notebook.ipynb
+    label: Практика и эксперименты (.ipynb)
+references:
+  - label: scikit-learn — метрики регрессии и классификации
+    url: https://scikit-learn.org/stable/api/sklearn.metrics.html
